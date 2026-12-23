@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/readme/en/cover.webp" alt="The window of Flix Download Manager with a running download" width="860"></p>
 
-<h1 align="center">Flix Download Manager</h1>
+<h1 align="center">Flix Download Manager (FDM)</h1>
 <p align="center"><b>Videos, music and files, in one place.</b><br>A fast download manager for Windows, with a download button on YouTube videos.</p>
 
 <div align="center">
@@ -37,7 +37,7 @@ Every file is downloaded in several parts at once. Pause it, close the app, and 
 
 ### From your browser
 
-The extension hands downloads from Chrome, Edge and Opera over to the app. It comes with the app, so there is nothing else to look for.
+The extension hands downloads from Chrome, Edge, Brave and Opera over to the app. It comes with the app, so there is nothing else to look for.
 
 ### Five colors
 

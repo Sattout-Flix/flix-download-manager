@@ -8,6 +8,7 @@ SetCompressor /SOLID lzma
 !define APP_PUBLISHER "{{ app_publisher }}"
 !define APP_NAME "{{ app_name }}"
 !define APP_DISPLAY_NAME "{{ app_display_name }}"
+!define APP_SHORT_NAME "{{ app_short_name }}"
 !define APP_DATA_DIR_NAME "{{ app_data_dir_name }}"
 !define APP_VERSION "{{ app_version }}"
 !define APP_VERSION_WITH_BUILD "{{ app_version_with_build }}"
@@ -150,7 +151,9 @@ FunctionEnd
 
 !macro CreateStartMenu
 	createDirectory "$SMPROGRAMS\${APP_DISPLAY_NAME}"
-	createShortCut "$SMPROGRAMS\${APP_DISPLAY_NAME}\${APP_DISPLAY_NAME}.lnk" "${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe"
+	; the first builds used the long name only
+	Delete "$SMPROGRAMS\${APP_DISPLAY_NAME}\${APP_DISPLAY_NAME}.lnk"
+	createShortCut "$SMPROGRAMS\${APP_DISPLAY_NAME}\${APP_DISPLAY_NAME} (${APP_SHORT_NAME}).lnk" "${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe"
 !macroend
 
 !macro RemoveStartMenu
@@ -163,11 +166,14 @@ FunctionEnd
 !macroend
 
 !macro CreateDesktopShortcut
-    CreateShortcut "$DESKTOP\${APP_DISPLAY_NAME}.lnk" "${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe"
+    ; the first builds used the long name
+    Delete "$DESKTOP\${APP_DISPLAY_NAME}.lnk"
+    CreateShortcut "$DESKTOP\${APP_SHORT_NAME}.lnk" "${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe"
 !macroend
 
 !macro RemoveDesktopShortCut
 	Delete "$DESKTOP\${APP_DISPLAY_NAME}.lnk"
+	Delete "$DESKTOP\${APP_SHORT_NAME}.lnk"
 !macroend
 
 Function .onInstSuccess
@@ -214,6 +220,11 @@ SectionEnd
 
 Section "Desktop Shortcut"
     !insertmacro CreateDesktopShortcut
+SectionEnd
+
+Section "-Refresh Icons"
+    ; SHCNE_ASSOCCHANGED: Windows keeps showing the old icon after an update without it
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
 Section "Register ${DEEPLINK_SCHEME}:// Deeplink"

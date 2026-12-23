@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop.pages.about
 
 import androidx.compose.foundation.*
+import com.abdownloadmanager.shared.util.isolateLtr
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import com.abdownloadmanager.shared.util.ui.myColors
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
@@ -15,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,9 +25,7 @@ import com.abdownloadmanager.shared.ui.widget.IconActionButton
 import com.abdownloadmanager.shared.ui.widget.Tooltip
 import com.abdownloadmanager.shared.util.div
 import com.abdownloadmanager.resources.Res
-import com.abdownloadmanager.shared.ui.widget.ActionButton
 import com.abdownloadmanager.shared.ui.widget.LinkText
-import com.abdownloadmanager.shared.util.ui.LocalContentColor
 import com.abdownloadmanager.shared.util.ui.theme.myShapes
 import ir.amirab.util.URLOpener
 import ir.amirab.util.HttpUrlUtils
@@ -85,7 +83,7 @@ private fun AppIconAndVersion(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                AppInfo.displayName,
+                "${AppInfo.displayName} (${AppInfo.shortName})".isolateLtr(),
                 fontSize = myTextSizes.lg,
                 fontWeight = FontWeight.Bold,
             )
@@ -128,8 +126,6 @@ private fun RenderAppInfo(
                 Text(
                     myStringResource(Res.string.developed_with_love_for_you),
                 )
-                Spacer(Modifier.height(8.dp))
-                DonateButton()
                 Spacer(Modifier.height(8.dp))
                 Spacer(
                     Modifier
@@ -202,27 +198,6 @@ private fun SocialAndLinks(
             Res.string.view_the_source_code.asStringSource(),
             onClick = {
                 URLOpener.openUrl(SharedConstants.projectSourceCode)
-            }
-        )
-        SocialSmallButton(
-            MyIcons.speaker,
-            Res.string.channel.asStringSource(),
-            onClick = {
-                URLOpener.openUrl(SharedConstants.telegramChannelUrl)
-            }
-        )
-        SocialSmallButton(
-            MyIcons.group,
-            Res.string.group.asStringSource(),
-            onClick = {
-                URLOpener.openUrl(SharedConstants.telegramGroupUrl)
-            }
-        )
-        SocialSmallButton(
-            MyIcons.language,
-            Res.string.translators_contribute_title.asStringSource(),
-            onClick = {
-                URLOpener.openUrl(SharedConstants.projectTranslations)
             }
         )
     }
@@ -371,25 +346,5 @@ private fun BoxScope.BackgroundEffects() {
             .background(
                 myColors.secondary / 0.15f
             )
-    )
-}
-
-@Composable
-private fun DonateButton() {
-    ActionButton(
-        backgroundColor = SolidColor(LocalContentColor.current / 0.05f),
-        start = {
-            MyIcon(
-                MyIcons.hearth,
-                null,
-                modifier = Modifier.size(16.dp),
-                tint = myColors.error,
-            )
-            Spacer(Modifier.width(8.dp))
-        },
-        text = myStringResource(Res.string.donate),
-        onClick = {
-            URLOpener.openUrl(SharedConstants.donateLink)
-        }
     )
 }

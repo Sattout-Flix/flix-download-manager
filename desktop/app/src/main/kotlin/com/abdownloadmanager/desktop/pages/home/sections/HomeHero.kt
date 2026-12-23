@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abdownloadmanager.desktop.pages.home.HomeComponent
 import com.abdownloadmanager.desktop.ui.AppFonts
+import com.abdownloadmanager.desktop.utils.AppInfo
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.util.isolateLtr
 import com.abdownloadmanager.shared.ui.theme.DefaultThemes
@@ -48,11 +49,11 @@ import ir.amirab.util.compose.asStringSource
 import ir.amirab.util.compose.resources.myStringResource
 import androidx.compose.ui.unit.LayoutDirection
 
-/** the name of the app in its own letters. it's a name, so it's the same in every language */
+/** a name in the letters of the logo. it's a name, so it's the same in every language */
 @Composable
-internal fun Wordmark(fontSize: TextUnit, brush: Brush, modifier: Modifier = Modifier) {
+internal fun Wordmark(text: String, fontSize: TextUnit, brush: Brush, modifier: Modifier = Modifier) {
     BasicText(
-        text = "FLIX",
+        text = text,
         modifier = modifier.padding(end = 4.dp),
         maxLines = 1,
         style = TextStyle(
@@ -111,7 +112,7 @@ internal fun HomeHero(component: HomeComponent, modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(MyIcons.appIcon.rememberPainter(), null, Modifier.size(42.dp))
                 Spacer(Modifier.width(10.dp))
-                Wordmark(36.sp, Brush.verticalGradient(listOf(Color.White, Color(0xFFC9CED9))))
+                Wordmark(AppInfo.shortName, 36.sp, Brush.verticalGradient(listOf(Color.White, Color(0xFFC9CED9))))
             }
             Spacer(Modifier.height(4.dp))
             Text(

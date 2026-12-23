@@ -17,6 +17,7 @@ object FileNameConstants {
 object AppInfo {
     val name = SharedConstants.appName
     val displayName = SharedConstants.appDisplayName
+    val shortName = SharedConstants.appShortName
     val packageName = SharedConstants.packageName
     val website = SharedConstants.projectWebsite
     val sourceCode = SharedConstants.projectSourceCode

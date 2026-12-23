@@ -12,12 +12,17 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
 import kotlin.math.roundToInt
 
-private const val SMALL_LOGO_RESOURCE = "/com/abdownloadmanager/shared/flix_logo_small.png"
+private const val SMALL_LOGO_RESOURCE = "/com/abdownloadmanager/shared/fdm_logo_small.png"
+
+/** the small drawing has a larger arrow, it's for the title bar and the tray */
+private const val SMALL_LOGO_MAX_SIDE = 36
 
 internal actual fun loadAppLogo(): Painter = LogoPainter(
     large = readImage(APP_LOGO_RESOURCE),
     small = readImage(SMALL_LOGO_RESOURCE),
 )
+
+internal actual fun loadFlixLogo(): Painter = readImage(FLIX_LOGO_RESOURCE).let { LogoPainter(large = it, small = it) }
 
 private fun readImage(resource: String): BufferedImage =
     MyIcons::class.java.getResourceAsStream(resource)!!.use { ImageIO.read(it) }
@@ -42,7 +47,7 @@ private class LogoPainter(
     }
 
     private fun scale(side: Int): ImageBitmap {
-        val source = if (side <= small.width) small else large
+        val source = if (side <= SMALL_LOGO_MAX_SIDE) small else large
         if (side == source.width) return source.toComposeImageBitmap()
         val result = BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB)
         val graphics = result.createGraphics()

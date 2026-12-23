@@ -213,6 +213,7 @@ installerPlugin {
             "deeplink_scheme" to getAppDeeplinkSchema(),
             "native_messaging_host_binary_name" to nativeMessagingHostBinaryName,
             "cli_binary_name" to cliBinaryName,
+            "app_short_name" to getAppShortName(),
             "app_publisher" to "Flix Download Manager",
             "app_version_with_build" to "${getAppVersionStringForPackaging(TargetFormat.Exe)}.0",
             "source_code_url" to projectUrl,

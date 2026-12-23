@@ -11,6 +11,7 @@ sealed class BrowserType(
     data object Chrome : BrowserType("chrome")
     data object Opera : BrowserType("opera")
     data object Edge : BrowserType("edge")
+    data object Brave : BrowserType("brave")
 }
 fun BrowserType.getName():String{
     return when(this){
@@ -18,6 +19,7 @@ fun BrowserType.getName():String{
         BrowserType.Edge -> "Microsoft Edge"
         BrowserType.Firefox -> "Mozilla Firefox"
         BrowserType.Opera -> "Opera"
+        BrowserType.Brave -> "Brave"
     }
 }
 fun BrowserType.getIcon(): IconSource {
@@ -26,6 +28,7 @@ fun BrowserType.getIcon(): IconSource {
         BrowserType.Edge -> MyIcons.browserMicrosoftEdge
         BrowserType.Firefox -> MyIcons.browserMozillaFirefox
         BrowserType.Opera -> MyIcons.browserOpera
+        BrowserType.Brave -> MyIcons.browserBrave
     }
 }
 fun BrowserType.getExtensionsPage(): String {
@@ -34,6 +37,7 @@ fun BrowserType.getExtensionsPage(): String {
         BrowserType.Edge -> "edge://extensions"
         BrowserType.Firefox -> "about:addons"
         BrowserType.Opera -> "opera://extensions"
+        BrowserType.Brave -> "brave://extensions"
     }
 }
 @Immutable

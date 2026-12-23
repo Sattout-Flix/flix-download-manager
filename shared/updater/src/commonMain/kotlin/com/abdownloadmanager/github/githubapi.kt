@@ -34,13 +34,17 @@ class GithubApi(
         ignoreUnknownKeys = true
     }
 
-    suspend fun getLatestReleases(): Release {
+    /** @return null if the repository has no published release yet */
+    suspend fun getLatestReleases(): Release? {
         val response = client.newCall(
             Request.Builder()
                 .url("https://api.github.com/repos/${owner}/${repo}/releases/latest")
                 .build()
         ).await()
         response.use {
+            if (response.code == 404) {
+                return null
+            }
             if (!response.isSuccessful) {
                 error(response.message)
             }

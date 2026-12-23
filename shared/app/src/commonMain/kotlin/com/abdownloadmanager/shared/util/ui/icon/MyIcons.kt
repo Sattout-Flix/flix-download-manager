@@ -7,6 +7,7 @@ import ir.amirab.util.compose.IconSource
 
 object MyIcons : BaseMyColors() {
     override val appIcon = IconSource.PainterIconSource(loadAppLogo(), requiredTint = false, uri = "appIcon")
+    override val flixLogo = IconSource.PainterIconSource(loadFlixLogo(), requiredTint = false, uri = "flixLogo")
 
     override val settings = ABDMIcons.Settings.asIconSource("settings")
     override val flag = ABDMIcons.Flag.asIconSource("flag")
@@ -37,6 +38,7 @@ object MyIcons : BaseMyColors() {
     override val browserGoogleChrome = ABDMIcons.BrowserGoogleChrome.asIconSource("browserGoogleChrome", false)
     override val browserMicrosoftEdge = ABDMIcons.BrowserMicrosoftEdge.asIconSource("browserMicrosoftEdge", false)
     override val browserOpera = ABDMIcons.BrowserOpera.asIconSource("browserOpera", false)
+    override val browserBrave = ABDMIcons.BrowserBrave.asIconSource("browserBrave", false)
 
     override val next = ABDMIcons.Next.asIconSource("next")
     override val back = ABDMIcons.Back.asIconSource("back")

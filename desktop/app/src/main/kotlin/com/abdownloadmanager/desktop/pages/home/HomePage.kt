@@ -36,6 +36,8 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
@@ -331,13 +333,21 @@ fun HomePage(component: HomeComponent) {
                             component = component,
                         )
                     }
-                    WithContentAlpha(0.5f) {
-                        Text(
-                            "${AppInfo.version}".isolateLtr(),
-                            Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                            maxLines = 1,
-                            fontSize = myTextSizes.base,
-                        )
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WithContentAlpha(0.5f) {
+                            Text(
+                                "${AppInfo.version}".isolateLtr(),
+                                Modifier.weight(1f, fill = false),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                fontSize = myTextSizes.base,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        FlixWatermark()
                     }
                 }
                 //split pane
@@ -448,6 +458,7 @@ private fun Brand(modifier: Modifier) {
         Image(MyIcons.appIcon.rememberPainter(), null, Modifier.size(28.dp))
         Spacer(Modifier.width(8.dp))
         Wordmark(
+            text = AppInfo.shortName,
             fontSize = 20.sp,
             brush = Brush.verticalGradient(
                 if (myColors.isLight) {
@@ -457,6 +468,22 @@ private fun Brand(modifier: Modifier) {
                 }
             ),
         )
+    }
+}
+
+/** the maker of the app, quiet beside the version */
+@Composable
+private fun FlixWatermark() {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.alpha(0.45f), verticalAlignment = Alignment.CenterVertically) {
+            Image(MyIcons.flixLogo.rememberPainter(), null, Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Wordmark(
+                text = "FLIX",
+                fontSize = 12.sp,
+                brush = SolidColor(myColors.onBackground),
+            )
+        }
     }
 }
 

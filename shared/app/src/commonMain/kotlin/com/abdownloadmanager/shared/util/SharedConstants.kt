@@ -8,6 +8,7 @@ import com.abdownloadmanager.shared.util.BrowserType
 object SharedConstants : BaseConstants {
     override val appName: String = BuildConfig.APP_NAME
     override val appDisplayName: String = BuildConfig.APP_DISPLAY_NAME
+    override val appShortName: String = BuildConfig.APP_SHORT_NAME
     override val packageName: String = BuildConfig.PACKAGE_NAME
     override val dataDirName: String = BuildConfig.DATA_DIR_NAME
     override val projectWebsite: String = BuildConfig.PROJECT_WEBSITE
@@ -23,6 +24,9 @@ object SharedConstants : BaseConstants {
         ),
         BrowserIntegrationModel(
             BrowserType.Edge, BuildConfig.INTEGRATION_CHROME_LINK
+        ),
+        BrowserIntegrationModel(
+            BrowserType.Brave, BuildConfig.INTEGRATION_CHROME_LINK
         ),
         BrowserIntegrationModel(
             BrowserType.Opera, BuildConfig.INTEGRATION_CHROME_LINK

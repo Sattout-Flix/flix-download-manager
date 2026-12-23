@@ -48,6 +48,7 @@ abstract class Browser {
                 BrowserType.Firefox -> FirefoxBrowser
                 BrowserType.Edge -> EdgeBrowser
                 BrowserType.Opera -> OperaBrowser
+                BrowserType.Brave -> BraveBrowser
             }
         }
     }
@@ -197,3 +198,35 @@ object OperaBrowser : Browser() {
 
 }
 
+object BraveBrowser : Browser() {
+    override fun getPossibleExecutablePaths(): List<File> {
+        return when (Platform.asDesktop()) {
+            Platform.Desktop.Windows -> {
+                val braveExe = "BraveSoftware\\Brave-Browser\\Application\\brave.exe"
+                listOf(
+                    "ProgramW6432",
+                    "PROGRAMFILES",
+                    "PROGRAMFILES(X86)",
+                    "LOCALAPPDATA",
+                ).mapNotNull {
+                    System.getenv(it)?.let { path ->
+                        File(path, braveExe)
+                    }
+                }
+            }
+
+            Platform.Desktop.MacOS -> {
+                listOf(
+                    File("/Applications/Brave Browser.app"),
+                )
+            }
+
+            Platform.Desktop.Linux -> {
+                listOf(
+                    File("/usr/bin/brave-browser"),
+                    File("/usr/bin/brave"),
+                )
+            }
+        }
+    }
+}

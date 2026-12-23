@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/readme/ar/cover.webp" alt="نافذة Flix Download Manager وفيها تنزيل شغّال" width="860"></p>
 
-<h1 align="center">Flix Download Manager</h1>
+<h1 align="center">Flix Download Manager (FDM)</h1>
 <p align="center"><b>فيديو وموسيقى وملفات، في مكان واحد.</b><br>مدير تنزيلات سريع لويندوز، ومعه زر تنزيل على فيديوهات يوتيوب.</p>
 
 <div align="center">
@@ -38,7 +38,7 @@
 
 ### من المتصفح
 
-الإضافة بتحوّل التنزيلات من Chrome وEdge وOpera على البرنامج. وهي جاية معه، فما في شي تاني تدوّر عليه.
+الإضافة بتحوّل التنزيلات من Chrome وEdge وBrave وOpera على البرنامج. وهي جاية معه، فما في شي تاني تدوّر عليه.
 
 ### خمس ألوان
 

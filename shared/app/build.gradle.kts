@@ -4,6 +4,7 @@ import buildlogic.versioning.getAppName
 import buildlogic.versioning.getAppVersionString
 import buildlogic.versioning.getApplicationPackageName
 import buildlogic.versioning.getAppDeeplinkSchema
+import buildlogic.versioning.getAppShortName
 import buildlogic.versioning.getPrettifiedAppName
 
 
@@ -110,6 +111,10 @@ buildConfig {
     buildConfigField(
         "APP_DISPLAY_NAME",
         provider { getPrettifiedAppName() }
+    )
+    buildConfigField(
+        "APP_SHORT_NAME",
+        provider { getAppShortName() }
     )
     buildConfigField(
         "DATA_DIR_NAME",

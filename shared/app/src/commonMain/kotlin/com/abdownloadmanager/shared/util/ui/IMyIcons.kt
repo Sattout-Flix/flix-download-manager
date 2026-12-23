@@ -4,6 +4,7 @@ import ir.amirab.util.compose.IconSource
 
 interface IMyIcons {
     val appIcon: IconSource
+    val flixLogo: IconSource
 
     val settings: IconSource
     val flag: IconSource
@@ -35,6 +36,7 @@ interface IMyIcons {
     val browserGoogleChrome: IconSource
     val browserMicrosoftEdge: IconSource
     val browserOpera: IconSource
+    val browserBrave: IconSource
 
     val next: IconSource
     val back: IconSource

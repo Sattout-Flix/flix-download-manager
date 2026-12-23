@@ -3,6 +3,7 @@ package com.abdownloadmanager.shared.util
 interface BaseConstants {
     val appName: String
     val appDisplayName: String
+    val appShortName: String
     val packageName: String
     val dataDirName: String
     val projectWebsite: String

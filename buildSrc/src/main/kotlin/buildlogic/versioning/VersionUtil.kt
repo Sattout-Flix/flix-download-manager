@@ -29,6 +29,10 @@ fun Project.getPrettifiedAppName(): String {
     return "Flix Download Manager"
 }
 
+fun Project.getAppShortName(): String {
+    return "FDM"
+}
+
 fun Project.getAppDataDirName(): String {
     return ".flixdm"
 }
