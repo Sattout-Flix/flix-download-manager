@@ -10,6 +10,7 @@ import com.abdownloadmanager.shared.ui.widget.MessageDialogType
 import com.abdownloadmanager.shared.util.mvi.ContainsEffects
 import com.abdownloadmanager.shared.util.mvi.supportEffects
 import com.arkivanov.decompose.ComponentContext
+import io.github.z4kn4fein.semver.Version
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -35,10 +36,15 @@ class UpdateComponent(
     val showNewUpdate = MutableStateFlow(false)
     val newVersionData = updateManager.newVersionData
     private var updateApplierJob: Job? = null
+    private var silentCheckJob: Job? = null
+
+    // a version is offered by itself only once, until the app is started again
+    private var offeredVersion: Version? = null
 
     val updateCheckStatus = updateManager.updateCheckStatus
 
     fun performUpdate() {
+        offeredVersion = newVersionData.value?.version
         updateApplierJob?.cancel()
         updateApplierJob = scope.launch {
             try {
@@ -65,6 +71,18 @@ class UpdateComponent(
     fun requestCheckForUpdate() {
         scope.launch {
             updateManager.checkForUpdate()
+        }
+    }
+
+    /** shows the update page if there is a new version, otherwise the user sees nothing */
+    fun checkForUpdateSilently() {
+        if (silentCheckJob?.isActive == true) return
+        silentCheckJob = scope.launch {
+            val version = updateManager.checkForUpdateSilently()?.version ?: return@launch
+            if (version != offeredVersion) {
+                offeredVersion = version
+                showNewUpdate()
+            }
         }
     }
 

@@ -81,6 +81,7 @@ import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.seconds
 
 sealed interface AppEffects {
     data class SimpleNotificationNotification(
@@ -1256,6 +1257,22 @@ class AppComponent(
         this,
         updaterManager,
     )
+
+    init {
+        // check for update each time the main window is opened
+        scope.launch {
+            showHomeSlot
+                .map { it.child != null }
+                .distinctUntilChanged()
+                .collectLatest { isOpen ->
+                    if (isOpen) {
+                        // let the window show up first
+                        delay(3.seconds)
+                        updater.checkForUpdateSilently()
+                    }
+                }
+        }
+    }
 
 
     private val perHostSettings = SlotNavigation<DesktopPerHostSettingsComponent.Config>()

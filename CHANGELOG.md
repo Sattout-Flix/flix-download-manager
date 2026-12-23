@@ -23,6 +23,7 @@ First release of Flix Download Manager, based on AB Download Manager 1.12.0
 - Download videos and audio from YouTube with quality selection
 - Install the browser extension from `Tools > Install Browser Extension` (Chrome, Edge, Brave and Opera)
 - Five glass colors, on the first page and in the settings
+- The app looks for a new version when its window is opened
 
 ### Changed
 

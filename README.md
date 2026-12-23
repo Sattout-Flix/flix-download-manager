@@ -64,7 +64,7 @@ You need 64-bit Windows 10 or 11.
 
 ## Updates
 
-*Help*, then *Check for Update*. The new version comes from this repository's releases, and its checksum has to match what the release says. The browser extension is updated along with the app, and your browser picks it up on its next start.
+The app looks for a new version each time you open its window, and shows it to you if there is one. To look yourself: *Help*, then *Check for Update*. The new version comes from this repository's releases, and its checksum has to match what the release says. The browser extension is updated along with the app, and your browser picks it up on its next start.
 
 Your downloads and settings live in `%USERPROFILE%\.flixdm`, away from the program.
 

@@ -4,6 +4,7 @@ import com.abdownloadmanager.updateapplier.UpdateApplier
 import com.abdownloadmanager.updatechecker.UpdateChecker
 import com.abdownloadmanager.updatechecker.UpdateInfo
 import ir.amirab.util.AppVersionTracker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,6 +54,25 @@ class UpdateManager(
         }
         _newVersionData.update { newUpdateCheck }
         return newUpdateCheck
+    }
+
+    /**
+     * for a check that the user didn't ask for.
+     * [updateCheckStatus] is not touched, so nothing is shown when there is no update or no internet
+     */
+    suspend fun checkForUpdateSilently(): UpdateInfo? {
+        val newVersion = try {
+            updateChecker.check()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+        if (newVersion != null) {
+            _newVersionData.value = newVersion
+        }
+        return newVersion
     }
 
     suspend fun update() {
