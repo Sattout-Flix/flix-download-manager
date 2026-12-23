@@ -13,6 +13,9 @@ data class Asset(
     val name: String,
     @SerialName("browser_download_url")
     val downloadLink: String,
+    /** checksum of the file, calculated by GitHub: `sha256:...` */
+    @SerialName("digest")
+    val digest: String? = null,
 )
 
 @Serializable

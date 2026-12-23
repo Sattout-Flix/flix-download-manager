@@ -17,6 +17,7 @@ sealed interface UpdateSource {
     data class DirectDownloadLink(
         val link: String,
         val name: String,
+        /** `algorithm:value`, an update without it is not installed */
         val hash: String?,
         val installableArch: InstallableArch?,
     ) : UpdateSource

@@ -14,6 +14,12 @@
 
 ### Security
 
+## 1.0.1
+
+### Added
+
+- An update is installed only when its checksum matches the release
+
 ## 1.0.0
 
 First release of Flix Download Manager, based on AB Download Manager 1.12.0

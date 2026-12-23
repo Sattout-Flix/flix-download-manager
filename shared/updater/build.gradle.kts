@@ -27,5 +27,10 @@ kotlin {
         desktopMain.dependencies {
             implementation(libs.jna.platform)
         }
+        getByName("desktopTest") {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 }
