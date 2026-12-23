@@ -9,3 +9,6 @@ local.properties
 
 # Ignore android keystores
 *.jks
+
+# added by the release workflow
+/desktop/app/resources/common/browser-extension/

@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ABDownloadManager"
+rootProject.name = "FlixDownloadManager"
 
 include("android:app")
 include("desktop:app")

@@ -14,6 +14,20 @@
 
 ### Security
 
+## 1.0.0
+
+First release of Flix Download Manager, based on AB Download Manager 1.12.0
+
+### Added
+
+- Download videos and audio from YouTube with quality selection
+- Install the browser extension from the `Browser Integration` menu
+
+### Changed
+
+- New name and logo
+- Updates are received from the repository that built the app
+
 ## 1.12.0
 
 ### Added

@@ -33,6 +33,7 @@ import com.abdownloadmanager.desktop.utils.proxy.DesktopSystemProxySelectorProvi
 import com.abdownloadmanager.desktop.utils.proxy.ProxyCachingConfig
 import com.abdownloadmanager.desktop.utils.renderapi.CustomRenderApi
 import com.abdownloadmanager.integration.model.HLSDownloadCredentialsFromIntegration
+import com.abdownloadmanager.integration.model.MediaDownloadCredentialsFromIntegration
 import com.abdownloadmanager.integration.model.HttpDownloadCredentialsFromIntegration
 import com.abdownloadmanager.integration.model.IDownloadCredentialsFromIntegration
 import com.arkivanov.decompose.DefaultComponentContext
@@ -49,6 +50,7 @@ import com.abdownloadmanager.resources.ABDMLanguageResources
 import com.abdownloadmanager.shared.IApplicationBackgroundTracker
 import com.abdownloadmanager.shared.downloaderinui.DownloaderInUiRegistry
 import com.abdownloadmanager.shared.downloaderinui.hls.HLSDownloaderInUi
+import com.abdownloadmanager.shared.downloaderinui.media.MediaDownloaderInUi
 import com.abdownloadmanager.shared.downloaderinui.http.HttpDownloaderInUi
 import com.abdownloadmanager.shared.pagemanager.SettingsPageManager
 import com.abdownloadmanager.shared.platformApplicationBackgroundTracker
@@ -127,6 +129,10 @@ import ir.amirab.downloader.downloaditem.DownloadJob
 import ir.amirab.downloader.downloaditem.IDownloadCredentials
 import ir.amirab.downloader.downloaditem.IDownloadItem
 import ir.amirab.downloader.downloaditem.hls.HLSDownloader
+import ir.amirab.downloader.downloaditem.media.MediaDownloader
+import ir.amirab.downloader.downloaditem.media.MediaExtractor
+import ir.amirab.downloader.downloaditem.media.MediaTools
+import ir.amirab.downloader.downloaditem.media.YtDlpMediaExtractor
 import ir.amirab.downloader.downloaditem.http.HttpDownloadCredentials
 import ir.amirab.downloader.downloaditem.http.HttpDownloadItem
 import ir.amirab.downloader.downloaditem.http.HttpDownloader
@@ -236,6 +242,21 @@ val downloaderModule = module {
         HLSDownloaderInUi(get(), get())
     }
     single {
+        MediaTools(
+            directory = get<DefinedPaths>().systemDir.resolve("tools").toFile(),
+            client = lazy { get<OkHttpClient>() },
+        )
+    }
+    single<MediaExtractor> {
+        YtDlpMediaExtractor(get())
+    }
+    single {
+        MediaDownloader(inject())
+    }
+    single {
+        MediaDownloaderInUi(get(), get())
+    }
+    single {
         HttpDownloader(inject())
     }
     single {
@@ -243,6 +264,8 @@ val downloaderModule = module {
     }
     single {
         DownloaderInUiRegistry().apply {
+            // the first match is used for a link and http accepts everything
+            add(get<MediaDownloaderInUi>())
             add(get<HttpDownloaderInUi>())
             add(get<HLSDownloaderInUi>())
         }
@@ -251,6 +274,7 @@ val downloaderModule = module {
         DownloaderRegistry().apply {
             add(get<HttpDownloader>())
             add(get<HLSDownloader>())
+            add(get<MediaDownloader>())
         }
     }
     single {
@@ -416,6 +440,10 @@ val jsonModule = module {
                     subclass(
                         HLSDownloadCredentialsFromIntegration::class,
                         HLSDownloadCredentialsFromIntegration.serializer()
+                    )
+                    subclass(
+                        MediaDownloadCredentialsFromIntegration::class,
+                        MediaDownloadCredentialsFromIntegration.serializer()
                     )
                     defaultDeserializer {
                         HttpDownloadCredentialsFromIntegration.serializer()

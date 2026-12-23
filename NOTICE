@@ -1,0 +1,10 @@
+Flix Download Manager
+
+This product is a modified version of AB Download Manager
+(https://github.com/amir1376/ab-download-manager), Copyright AmirHossein Abdolmotallebi,
+licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+Main changes: new name, logo and identifiers, YouTube downloads (using yt-dlp),
+bundled browser extension, Windows only releases, updates from this repository.
+
+Flix Download Manager is not affiliated with or endorsed by AB Download Manager.

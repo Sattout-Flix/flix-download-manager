@@ -6,7 +6,7 @@ import com.abdownloadmanager.shared.util.ui.BaseMyColors
 import ir.amirab.util.compose.IconSource
 
 object MyIcons : BaseMyColors() {
-    override val appIcon = ABDMIcons.AppIcon.asIconSource("appIcon", false)
+    override val appIcon = IconSource.PainterIconSource(loadAppLogo(), requiredTint = false, uri = "appIcon")
 
     override val settings = ABDMIcons.Settings.asIconSource("settings")
     override val flag = ABDMIcons.Flag.asIconSource("flag")

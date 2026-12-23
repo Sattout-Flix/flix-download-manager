@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop
 
 import com.abdownloadmanager.desktop.di.Di
+import com.abdownloadmanager.desktop.integration.BundledBrowserExtension
 import com.abdownloadmanager.desktop.repository.AppRepository
 import com.abdownloadmanager.desktop.ui.Ui
 import com.abdownloadmanager.desktop.utils.GlobalAppExceptionHandler
@@ -11,6 +12,8 @@ import com.abdownloadmanager.integration.Integration
 import com.abdownloadmanager.shared.util.DownloadSystem
 import com.abdownloadmanager.shared.util.appinfo.PreviousVersion
 import com.abdownloadmanager.shared.util.keepawake.KeepAwakeManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -49,6 +52,9 @@ class MainApplication : AutoCloseable,
                 //waiting for compose kmp to add multi launcher to nativeDistributions,the PR is already exists but not merger
                 //or maybe I should use a custom solution
                 browserNativeMessaging.boot()
+                launch(Dispatchers.IO) {
+                    runCatching { BundledBrowserExtension.updateIfInstalled() }
+                }
                 Ui.boot(appArguments)
                 // at this point the single instance is fully functional
                 // we can signal ipc that we are ready to accept requests

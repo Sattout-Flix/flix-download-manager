@@ -31,6 +31,16 @@ data class HLSDownloadCredentialsFromIntegration(
     override val suggestedName: String? = null,
 ) : IDownloadCredentialsFromIntegration
 
+/** a page that contains a video, like a YouTube link */
+@SerialName("media")
+@Serializable
+data class MediaDownloadCredentialsFromIntegration(
+    override val link: String,
+    val quality: String? = null,
+    override val downloadPage: String? = null,
+    override val suggestedName: String? = null,
+) : IDownloadCredentialsFromIntegration
+
 @Serializable
 data class AddDownloadOptionsFromIntegration(
     val silentAdd: Boolean = false,

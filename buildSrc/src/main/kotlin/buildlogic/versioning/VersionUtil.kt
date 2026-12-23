@@ -26,19 +26,19 @@ fun Project.getAppName(): String {
 }
 
 fun Project.getPrettifiedAppName(): String {
-    return "AB Download Manager"
+    return "Flix Download Manager"
 }
 
 fun Project.getAppDataDirName(): String {
-    return ".abdm"
+    return ".flixdm"
 }
 
 fun Project.getApplicationPackageName(): String {
-    return "com.abdownloadmanager"
+    return "com.flixdownloadmanager"
 }
 
 fun Project.getAppDeeplinkSchema(): String {
-    return "abdm"
+    return "flixdm"
 }
 
 fun Project.getAppVersionStringForPackaging(targetFormat: TargetFormat? = null): String {

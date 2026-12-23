@@ -86,6 +86,18 @@ dependencies {
     add("kspDesktop", libs.arrow.opticKsp)
 }
 
+/**
+ * "owner/repo" that this build belongs to. The in-app updater reads releases from here.
+ * GitHub Actions provides GITHUB_REPOSITORY, so a fork's builds follow the fork's own releases.
+ * The fallback can't be a real account (GitHub names have no underscore), so local builds never
+ * update themselves from somebody else's repository.
+ */
+val projectRepository: String = providers.gradleProperty("flix.repository")
+    .orElse(providers.environmentVariable("GITHUB_REPOSITORY"))
+    .getOrElse("_unset_/flix-download-manager")
+val projectUrl = "https://github.com/$projectRepository"
+val extensionUrl = "$projectUrl/releases/latest"
+
 // generate a file with these constants
 buildConfig {
     packageName = "com.abdownloadmanager.shared"
@@ -118,13 +130,13 @@ buildConfig {
     buildConfigField(
         "PROJECT_WEBSITE",
         provider {
-            "https://abdownloadmanager.com"
+            projectUrl
         }
     )
     buildConfigField(
         "PROJECT_SOURCE_CODE",
         provider {
-            "https://github.com/amir1376/ab-download-manager"
+            projectUrl
         }
     )
     buildConfigField(
@@ -136,13 +148,13 @@ buildConfig {
     buildConfigField(
         "PROJECT_GITHUB_OWNER",
         provider {
-            "amir1376"
+            projectRepository.substringBefore("/")
         }
     )
     buildConfigField(
         "PROJECT_GITHUB_REPO",
         provider {
-            "ab-download-manager"
+            projectRepository.substringAfter("/")
         }
     )
     buildConfigField(
@@ -154,25 +166,25 @@ buildConfig {
     buildConfigField(
         "INTEGRATION_CHROME_LINK",
         provider {
-            "https://chromewebstore.google.com/detail/ab-download-manager-brows/bbobopahenonfdgjgaleledndnnfhooj"
+            extensionUrl
         }
     )
     buildConfigField(
         "INTEGRATION_FIREFOX_LINK",
         provider {
-            "https://addons.mozilla.org/en-US/firefox/addon/ab-download-manager/"
+            extensionUrl
         }
     )
     buildConfigField(
         "INTEGRATION_FIREFOX_EXTENSION_ID",
         provider {
-            "firefox-integration@abdownloadmanager.com"
+            "flix-download-manager@flixdm.local"
         }
     )
     buildConfigField(
         "INTEGRATION_CHROME_EXTENSION_ID",
         provider {
-            "chrome-extension://bbobopahenonfdgjgaleledndnnfhooj/"
+            "chrome-extension://lofpembkagoccmlmbmndjdodiiljbhgj/"
         }
     )
     buildConfigField(

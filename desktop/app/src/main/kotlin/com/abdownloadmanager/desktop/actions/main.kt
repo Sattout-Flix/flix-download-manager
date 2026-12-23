@@ -5,6 +5,7 @@ import com.abdownloadmanager.desktop.deeplink.DeepLinkRegistration
 import com.abdownloadmanager.shared.util.SharedConstants
 import com.abdownloadmanager.desktop.di.Di
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
+import com.abdownloadmanager.desktop.integration.BundledBrowserExtension
 import com.abdownloadmanager.desktop.utils.AppInfo
 import com.abdownloadmanager.desktop.utils.DesktopEntryCreator
 import com.abdownloadmanager.desktop.utils.isAppInstalled
@@ -12,6 +13,9 @@ import com.abdownloadmanager.desktop.window.Browser
 import ir.amirab.util.compose.action.MenuItem
 import ir.amirab.util.compose.action.buildMenu
 import ir.amirab.util.compose.action.simpleAction
+import com.abdownloadmanager.shared.ui.widget.MessageDialogType
+import com.abdownloadmanager.shared.util.ClipboardUtil
+import com.abdownloadmanager.shared.util.getExtensionsPage
 import com.abdownloadmanager.shared.util.getIcon
 import com.abdownloadmanager.shared.util.getName
 import com.abdownloadmanager.resources.Res
@@ -33,7 +37,9 @@ import com.abdownloadmanager.shared.action.createStopQueueGroupAction
 import ir.amirab.downloader.queue.activeQueuesFlow
 import ir.amirab.util.URLOpener
 import ir.amirab.util.compose.asStringSource
+import ir.amirab.util.compose.asStringSourceWithARgs
 import ir.amirab.util.desktop.PlatformAppActivator
+import ir.amirab.util.osfileutil.FileUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.*
 import org.koin.core.component.get
@@ -84,7 +90,7 @@ val showDownloadList = simpleAction(
     appComponent.openHome()
 }
 val browserIntegrations = MenuItem.SubMenu(
-    title = Res.string.download_browser_integration.asStringSource(),
+    title = Res.string.install_browser_extension.asStringSource(),
     icon = MyIcons.download,
     items = buildMenu {
         for (browserExtension in SharedConstants.browserIntegrations) {
@@ -92,6 +98,22 @@ val browserIntegrations = MenuItem.SubMenu(
                 title = browserExtension.type.getName().asStringSource(),
                 icon = browserExtension.type.getIcon(),
                 onClick = {
+                    val extensionFolder = runCatching { BundledBrowserExtension.prepare() }.getOrNull()
+                    if (extensionFolder != null) {
+                        ClipboardUtil.copy(extensionFolder.path)
+                        FileUtils.openFolder(extensionFolder)
+                        appComponent.sendDialogNotification(
+                            title = Res.string.install_browser_extension.asStringSource(),
+                            description = Res.string.install_browser_extension_steps.asStringSourceWithARgs(
+                                Res.string.install_browser_extension_steps_createArgs(
+                                    page = browserExtension.type.getExtensionsPage(),
+                                    folder = extensionFolder.path,
+                                )
+                            ),
+                            type = MessageDialogType.Info,
+                        )
+                        return@item
+                    }
                     val browser = Browser.getBrowserByType(browserExtension.type)
                     val success = browser?.openLink(browserExtension.url) == true
                     if (!success) {

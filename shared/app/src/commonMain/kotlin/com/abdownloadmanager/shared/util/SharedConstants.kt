@@ -17,9 +17,7 @@ object SharedConstants : BaseConstants {
     override val projectGithubOwner: String = BuildConfig.PROJECT_GITHUB_OWNER
     override val projectGithubRepo: String = BuildConfig.PROJECT_GITHUB_REPO
     override val browserIntegrations: List<BrowserIntegrationModel> = listOf(
-        BrowserIntegrationModel(
-            BrowserType.Firefox, BuildConfig.INTEGRATION_FIREFOX_LINK
-        ),
+        // no Firefox here: it doesn't accept extensions that are not signed by Mozilla
         BrowserIntegrationModel(
             BrowserType.Chrome, BuildConfig.INTEGRATION_CHROME_LINK
         ),

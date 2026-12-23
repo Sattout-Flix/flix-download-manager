@@ -6,11 +6,14 @@ import com.abdownloadmanager.integration.model.AddDownloadsFromIntegration
 import com.abdownloadmanager.integration.model.HLSDownloadCredentialsFromIntegration
 import com.abdownloadmanager.integration.model.HttpDownloadCredentialsFromIntegration
 import com.abdownloadmanager.integration.model.IDownloadCredentialsFromIntegration
+import com.abdownloadmanager.integration.model.MediaDownloadCredentialsFromIntegration
 import com.abdownloadmanager.shared.pages.adddownload.AddDownloadCredentialsInUiProps
 import com.abdownloadmanager.shared.pages.adddownload.ImportOptions
 import com.abdownloadmanager.shared.pages.adddownload.SilentImportOptions
 import ir.amirab.downloader.downloaditem.hls.HLSDownloadCredentials
 import ir.amirab.downloader.downloaditem.http.HttpDownloadCredentials
+import ir.amirab.downloader.downloaditem.media.MediaDownloadCredentials
+import ir.amirab.downloader.downloaditem.media.MediaQuality
 
 @Immutable
 data class AddDownloadIntegrationRequestInUi(
@@ -55,6 +58,14 @@ fun IDownloadCredentialsFromIntegration.toAddDownloadCredentialsInUi(): AddDownl
                 link = integrationCredentials.link,
                 headers = integrationCredentials.headers,
                 downloadPage = integrationCredentials.downloadPage,
+            )
+        }
+
+        is MediaDownloadCredentialsFromIntegration -> {
+            MediaDownloadCredentials(
+                link = integrationCredentials.link,
+                downloadPage = integrationCredentials.downloadPage,
+                quality = MediaQuality.fromId(integrationCredentials.quality).id,
             )
         }
     }

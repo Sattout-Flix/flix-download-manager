@@ -28,6 +28,14 @@ fun BrowserType.getIcon(): IconSource {
         BrowserType.Opera -> MyIcons.browserOpera
     }
 }
+fun BrowserType.getExtensionsPage(): String {
+    return when (this) {
+        BrowserType.Chrome -> "chrome://extensions"
+        BrowserType.Edge -> "edge://extensions"
+        BrowserType.Firefox -> "about:addons"
+        BrowserType.Opera -> "opera://extensions"
+    }
+}
 @Immutable
 data class BrowserIntegrationModel(
     val type: BrowserType,
