@@ -14,6 +14,18 @@
 
 ### Security
 
+## 1.0.4
+
+### Changed
+
+- The name of a video is only its title, without a random code and the quality
+- When the link of a video has only an id, its name is the title of the page
+
+### Fixed
+
+- The name was the title of the previous page when a video was opened inside a site
+- The button wasn't above the video on sites with an isolated player, like ok.ru
+
 ## 1.0.3
 
 ### Changed
