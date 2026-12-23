@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -34,13 +33,16 @@ val MyColors.accentBrush: Brush
 val MyColors.controlBrush: Brush
     get() = Brush.verticalGradient(listOf(lerp(surface, onSurface, 0.07f), surface))
 
-/** a panel with a lit rim */
+/**
+ * a panel with a lit rim.
+ * the shape is painted and not clipped: on desktop the clip of a big panel sometimes kept a wrong size,
+ * and only a small circle of the panel was visible
+ */
 @Composable
 fun Modifier.glassCard(shape: Shape = myShapes.defaultRounded): Modifier {
     val colors = myColors
-    return clip(shape)
-        .background(colors.panel)
-        .background(Brush.verticalGradient(listOf(colors.onBackground / 0.04f, colors.onBackground / 0.01f)))
+    return background(colors.panel, shape)
+        .background(Brush.verticalGradient(listOf(colors.onBackground / 0.04f, colors.onBackground / 0.01f)), shape)
         .border(
             1.dp,
             Brush.verticalGradient(listOf(colors.onBackground / 0.13f, colors.onBackground / 0.06f)),
