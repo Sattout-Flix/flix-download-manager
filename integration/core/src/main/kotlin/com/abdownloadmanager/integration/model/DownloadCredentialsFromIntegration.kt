@@ -31,12 +31,15 @@ data class HLSDownloadCredentialsFromIntegration(
     override val suggestedName: String? = null,
 ) : IDownloadCredentialsFromIntegration
 
-/** a page that contains a video, like a YouTube link */
+/** a page that contains a video, like a YouTube link, or the playlist of a stream */
 @SerialName("media")
 @Serializable
 data class MediaDownloadCredentialsFromIntegration(
     override val link: String,
     val quality: String? = null,
+    val headers: Map<String, String>? = null,
+    /** the link is the playlist of a stream (HLS or DASH) */
+    val stream: Boolean = false,
     override val downloadPage: String? = null,
     override val suggestedName: String? = null,
 ) : IDownloadCredentialsFromIntegration

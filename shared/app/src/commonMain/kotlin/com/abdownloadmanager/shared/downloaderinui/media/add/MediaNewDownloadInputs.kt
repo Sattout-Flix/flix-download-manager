@@ -74,6 +74,8 @@ class MediaNewDownloadInputs(
             link = credentials.link,
             downloadPage = credentials.downloadPage,
             quality = credentials.quality,
+            headers = credentials.headers,
+            isStream = credentials.isStream,
             contentLength = size?.bytes ?: IDownloadItem.LENGTH_UNKNOWN,
             dateAdded = openedTime,
             preferredConnectionCount = threadCount,
@@ -105,7 +107,7 @@ class MediaNewDownloadInputs(
                     name.value = MediaLinkChecker.withExtensionOf(name.value, quality)
                 }, scope
             ),
-            possibleValues = MediaQuality.entries,
+            possibleValues = MediaQuality.entriesWith(MediaQuality.fromId(credentials.value.quality)),
             itemTitle = { it.title.asStringSource() },
         ),
         ToggleableSpeedLimitConfigurable(

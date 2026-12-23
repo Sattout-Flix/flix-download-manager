@@ -66,7 +66,7 @@ class MediaEditDownloadInputs(
                 // the file type is different for audio
                 unMap = { copy(quality = it.id, name = MediaLinkChecker.withExtensionOf(name, it)) }
             ),
-            possibleValues = MediaQuality.entries,
+            possibleValues = MediaQuality.entriesWith(MediaQuality.fromId(currentDownloadItem.value.quality)),
             itemTitle = { it.title.asStringSource() },
         ),
         ToggleableSpeedLimitConfigurable(
@@ -152,6 +152,8 @@ class MediaEditDownloadInputs(
         link = edited.link
         downloadPage = edited.downloadPage
         quality = edited.quality
+        headers = edited.headers
+        isStream = edited.isStream
 
 //        id = edited.id
         folder = edited.folder

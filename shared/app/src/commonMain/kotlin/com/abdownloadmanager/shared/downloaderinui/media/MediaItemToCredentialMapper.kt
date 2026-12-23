@@ -9,6 +9,8 @@ class MediaItemToCredentialMapper : CredentialAndItemMapper<MediaDownloadCredent
         link = item.link,
         downloadPage = item.downloadPage,
         quality = item.quality,
+        headers = item.headers,
+        isStream = item.isStream,
     )
 
     override fun appliedCredentialsToItem(item: MediaDownloadItem, credentials: MediaDownloadCredentials) =

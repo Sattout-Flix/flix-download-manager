@@ -10,7 +10,19 @@ import kotlinx.serialization.Serializable
 interface IMediaCredentials : IDownloadCredentials {
     /** see [MediaQuality.id] */
     val quality: String
+
+    /** see [MediaSource.headers] */
+    val headers: Map<String, String>?
+
+    /** see [MediaSource.isStream] */
+    val isStream: Boolean
 }
+
+fun IMediaCredentials.toMediaSource() = MediaSource(
+    link = link,
+    headers = headers,
+    isStream = isStream,
+)
 
 @Serializable
 @SerialName("media")
@@ -18,6 +30,8 @@ data class MediaDownloadCredentials(
     override val link: String,
     override val downloadPage: String? = null,
     override val quality: String = MediaQuality.Default.id,
+    override val headers: Map<String, String>? = null,
+    override val isStream: Boolean = false,
 ) : IMediaCredentials {
     override fun copy(link: Option<String>, downloadPage: Option<String?>): IDownloadCredentials {
         return copy(

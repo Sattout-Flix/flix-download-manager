@@ -7,6 +7,7 @@ import ir.amirab.downloader.downloaditem.media.MediaDownloadCredentials
 import ir.amirab.downloader.downloaditem.media.MediaExtractor
 import ir.amirab.downloader.downloaditem.media.MediaInfo
 import ir.amirab.downloader.downloaditem.media.MediaQuality
+import ir.amirab.downloader.downloaditem.media.toMediaSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,14 +24,15 @@ class MediaLinkChecker(
     override val downloadSize: StateFlow<DownloadSize.Bytes?> = _downloadSize.asStateFlow()
 
     override fun infoUpdated(responseInfo: MediaInfo?) {
-        _suggestedName.value = responseInfo?.let {
+        // a stream doesn't have a title, only the name of its playlist
+        _suggestedName.value = responseInfo?.takeIf { !credentials.value.isStream }?.let {
             createFileName(it.title, MediaQuality.fromId(credentials.value.quality))
         }
         _downloadSize.value = responseInfo?.size?.let(DownloadSize::Bytes)
     }
 
     override suspend fun actualCheck(credentials: MediaDownloadCredentials): MediaInfo {
-        return extractor.probe(credentials.link, MediaQuality.fromId(credentials.quality))
+        return extractor.probe(credentials.toMediaSource(), MediaQuality.fromId(credentials.quality))
     }
 
     companion object {

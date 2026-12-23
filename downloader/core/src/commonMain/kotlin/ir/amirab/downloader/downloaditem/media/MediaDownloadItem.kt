@@ -26,6 +26,8 @@ data class MediaDownloadItem(
     override var speedLimit: Long = 0,
     override var fileChecksum: String? = null,
     override var quality: String = MediaQuality.Default.id,
+    override var headers: Map<String, String>? = null,
+    override var isStream: Boolean = false,
 ) : IDownloadItem, IMediaCredentials {
     override fun copy(
         id: Option<Long>,
@@ -78,6 +80,8 @@ data class MediaDownloadItem(
             link = credentials.link,
             downloadPage = credentials.downloadPage,
             quality = credentials.quality,
+            headers = credentials.headers,
+            isStream = credentials.isStream,
         )
     }
 
@@ -96,5 +100,7 @@ data class MediaDownloadItem(
         speedLimit = other.speedLimit
         fileChecksum = other.fileChecksum
         quality = other.quality
+        headers = other.headers
+        isStream = other.isStream
     }
 }

@@ -66,6 +66,8 @@ fun IDownloadCredentialsFromIntegration.toAddDownloadCredentialsInUi(): AddDownl
                 link = integrationCredentials.link,
                 downloadPage = integrationCredentials.downloadPage,
                 quality = MediaQuality.fromId(integrationCredentials.quality).id,
+                headers = integrationCredentials.headers,
+                isStream = integrationCredentials.stream,
             )
         }
     }

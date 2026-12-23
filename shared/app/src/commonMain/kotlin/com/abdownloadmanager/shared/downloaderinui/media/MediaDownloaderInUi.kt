@@ -78,6 +78,8 @@ class MediaDownloaderInUi(
             link = credentials.link,
             downloadPage = credentials.downloadPage,
             quality = credentials.quality,
+            headers = credentials.headers,
+            isStream = credentials.isStream,
             folder = basicDownloadItem.folder,
             name = basicDownloadItem.name,
             contentLength = basicDownloadItem.contentLength,

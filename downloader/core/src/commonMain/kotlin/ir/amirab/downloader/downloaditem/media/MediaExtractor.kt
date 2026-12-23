@@ -9,7 +9,7 @@ import java.io.File
  */
 interface MediaExtractor {
     /** fetch information about the media without downloading it */
-    suspend fun probe(link: String, quality: MediaQuality): MediaInfo
+    suspend fun probe(source: MediaSource, quality: MediaQuality): MediaInfo
 
     /**
      * Downloads into [MediaDownloadRequest.workingDirectory] and returns the final file.
@@ -22,8 +22,17 @@ interface MediaExtractor {
     ): File
 }
 
-data class MediaDownloadRequest(
+/** where the media is */
+data class MediaSource(
     val link: String,
+    /** what the browser sends to [link] */
+    val headers: Map<String, String>? = null,
+    /** [link] is the playlist of a stream (HLS or DASH) and not a page that contains a video */
+    val isStream: Boolean = false,
+)
+
+data class MediaDownloadRequest(
+    val source: MediaSource,
     val quality: MediaQuality,
     val workingDirectory: File,
     val connectionCount: Int,

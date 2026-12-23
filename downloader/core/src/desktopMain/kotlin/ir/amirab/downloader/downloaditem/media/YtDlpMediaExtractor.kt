@@ -20,16 +20,18 @@ class YtDlpMediaExtractor(
     private val tools: MediaTools,
 ) : MediaExtractor {
 
-    override suspend fun probe(link: String, quality: MediaQuality): MediaInfo {
-        val command = baseCommand { } + formatArguments(quality) + listOf("--dump-json", "--", link)
+    override suspend fun probe(source: MediaSource, quality: MediaQuality): MediaInfo {
+        val command = baseCommand(source) { } + formatArguments(quality) + listOf("--dump-json", "--", source.link)
         var json: String? = null
-        run(command) { line -> if (line.startsWith("{")) json = line }
+        run(command, headersConfig(source.headers)) { line -> if (line.startsWith("{")) json = line }
         val info = json?.let { Json.parseToJsonElement(it).jsonObject }
             ?: throw MediaExtractorException("yt-dlp returned no information about this link")
         return MediaInfo(
             title = info["title"].stringOrNull() ?: "video",
             duration = info["duration"].doubleOrNull(),
-            size = (info["filesize"].doubleOrNull() ?: info["filesize_approx"].doubleOrNull())?.toLong(),
+            size = (info["filesize"].doubleOrNull()
+                ?: info["filesize_approx"].doubleOrNull()
+                ?: estimateSize(info["tbr"].doubleOrNull(), info["duration"].doubleOrNull()))?.toLong(),
         )
     }
 
@@ -38,7 +40,7 @@ class YtDlpMediaExtractor(
         onProgress: (MediaProgress) -> Unit,
     ): File {
         val onToolProgress: (Int?) -> Unit = { onProgress(MediaProgress.PreparingTools(it)) }
-        val base = baseCommand(onToolProgress)
+        val base = baseCommand(request.source, onToolProgress)
         val ffmpeg = tools.get(MediaTool.Ffmpeg, onToolProgress)
             ?: throw MediaExtractorException("ffmpeg is not installed")
         val directory = request.workingDirectory.apply { mkdirs() }
@@ -54,23 +56,25 @@ class YtDlpMediaExtractor(
             } else {
                 add("--concurrent-fragments"); add(request.connectionCount.coerceIn(1, 16).toString())
             }
-            add("--print"); add("before_dl:$PREFIX|total|%(filesize,filesize_approx)s|%(format_id)s")
+            add("--print"); add("before_dl:$PREFIX|total|%(filesize,filesize_approx)s|%(format_id)s|%(tbr)s|%(duration)s")
             add("--print"); add("after_move:$PREFIX|file|%(filepath)s")
             // "--print" makes it quiet
             add("--progress"); add("--newline")
             add("--progress-template")
             add("download:$PREFIX|progress|%(info.format_id)s|%(progress.downloaded_bytes)s|%(progress.total_bytes,progress.total_bytes_estimate)s")
             add("--progress-template"); add("postprocess:$PREFIX|processing")
-            add("--"); add(request.link)
+            add("--"); add(request.source.link)
         }
         val progress = ProgressTracker(directory)
         var file: File? = null
-        run(command) { line ->
+        run(command, headersConfig(request.source.headers)) { line ->
             val columns = line.split('|')
             if (columns.first() != PREFIX) return@run
             when (columns.getOrNull(1)) {
                 "total" -> {
-                    progress.total = columns[2].toDoubleOrNull()?.toLong()
+                    progress.total = (columns[2].toDoubleOrNull()
+                        ?: estimateSize(columns.getOrNull(4)?.toDoubleOrNull(), columns.getOrNull(5)?.toDoubleOrNull()))
+                        ?.toLong()
                     progress.isSingleFile = '+' !in columns[3]
                 }
 
@@ -90,14 +94,21 @@ class YtDlpMediaExtractor(
             ?: throw MediaExtractorException("yt-dlp finished without a file")
     }
 
-    private suspend fun baseCommand(onToolProgress: (Int?) -> Unit): List<String> {
+    private suspend fun baseCommand(source: MediaSource, onToolProgress: (Int?) -> Unit): List<String> {
         val ytDlp = tools.get(MediaTool.YtDlp, onToolProgress)
             ?: throw MediaExtractorException("yt-dlp is not installed")
-        val deno = tools.get(MediaTool.Deno, onToolProgress)
+        // only the pages of some sites need it
+        val deno = if (source.isStream) null else tools.get(MediaTool.Deno, onToolProgress)
         return buildList {
             add(ytDlp.path)
             // the user's own yt-dlp config must not change what we do
             add("--ignore-config")
+            // the headers can have cookies, and every program can see the arguments of the others. so they are sent to stdin
+            add("--config-locations"); add("-")
+            if (source.isStream) {
+                // don't let the extractor of a site look for its page
+                add("--use-extractors"); add("generic")
+            }
             add("--no-playlist")
             add("--no-colors")
             add("--encoding"); add("utf-8")
@@ -112,11 +123,16 @@ class YtDlpMediaExtractor(
      * runs the command and suspends until it's finished.
      * the process (and its children, like ffmpeg) are killed on cancellation
      */
-    private suspend fun run(command: List<String>, onLine: (String) -> Unit): Unit = withContext(Dispatchers.IO) {
+    private suspend fun run(
+        command: List<String>,
+        config: String,
+        onLine: (String) -> Unit,
+    ): Unit = withContext(Dispatchers.IO) {
         val process = ProcessBuilder(command)
             .apply { environment()["PYTHONIOENCODING"] = "utf-8" }
             .start()
-        process.outputStream.close()
+        // it fails if the process is already closed, the exit code tells why
+        runCatching { process.outputStream.use { it.write(config.toByteArray()) } }
         // blocking reads don't notice the cancellation, killing the process ends them
         val killer = launch {
             try {
@@ -202,6 +218,34 @@ class YtDlpMediaExtractor(
     companion object {
         private const val PREFIX = "FLIX"
         private const val OUTPUT_NAME = "media"
+
+        /** streams don't have a size, only the kilobits per second */
+        private fun estimateSize(bitrate: Double?, duration: Double?): Double? {
+            return if (bitrate == null || duration == null) null else bitrate * 1000 / 8 * duration
+        }
+
+        // these belong to one request of the browser, yt-dlp has its own
+        private val ignoredHeaders = setOf(
+            "host", "connection", "content-length", "transfer-encoding", "te", "upgrade-insecure-requests",
+            "accept", "accept-encoding", "range", "cache-control", "pragma", "priority",
+        )
+        private val ignoredHeaderPrefixes = listOf("if-", "sec-", "proxy-")
+        private val headerNameRegex = "[A-Za-z0-9_-]+".toRegex()
+
+        /** the content of a yt-dlp config file */
+        fun headersConfig(headers: Map<String, String>?): String {
+            return headers.orEmpty().filter { (name, value) ->
+                val lowercaseName = name.lowercase()
+                headerNameRegex.matches(name)
+                        && lowercaseName !in ignoredHeaders
+                        && ignoredHeaderPrefixes.none { lowercaseName.startsWith(it) }
+                        // a line break would be a new option
+                        && value.isNotEmpty() && value.all { it in ' '..'~' }
+            }.map { (name, value) ->
+                // it's parsed like a shell command
+                "--add-headers '${"$name:$value".replace("'", "'\"'\"'")}'\n"
+            }.joinToString("")
+        }
 
         fun formatArguments(quality: MediaQuality): List<String> {
             return if (quality.isAudio) {

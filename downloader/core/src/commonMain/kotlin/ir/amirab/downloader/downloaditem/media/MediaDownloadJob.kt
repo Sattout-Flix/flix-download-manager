@@ -82,7 +82,7 @@ class MediaDownloadJob(
             saveState()
             val file = extractor.download(
                 request = MediaDownloadRequest(
-                    link = downloadItem.link,
+                    source = downloadItem.toMediaSource(),
                     quality = MediaQuality.fromId(downloadItem.quality),
                     workingDirectory = destination.workingDirectory,
                     connectionCount = downloadItem.preferredConnectionCount
@@ -165,7 +165,7 @@ class MediaDownloadJob(
         boot()
         val previous = downloadItem.copy()
         val new = downloadItem.copy().apply(updater)
-        val mediaChanged = previous.link != new.link || previous.quality != new.quality
+        val mediaChanged = previous.toMediaSource() != new.toMediaSource() || previous.quality != new.quality
         val destinationChanged = downloadManager.calculateOutputFile(previous) !=
                 downloadManager.calculateOutputFile(new)
         val limitsChanged = previous.speedLimit != new.speedLimit ||

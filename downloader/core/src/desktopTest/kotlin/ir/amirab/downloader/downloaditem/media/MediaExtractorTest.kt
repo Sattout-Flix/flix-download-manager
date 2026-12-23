@@ -100,15 +100,85 @@ class MediaExtractorTest {
         assertContentEquals(emptyArray(), dir.resolve("tools/yt").list())
     }
 
+    @Test
+    fun sitesCanHaveOtherQualities() {
+        assertEquals(540, MediaQuality.fromId("540").maxHeight)
+        assertEquals(MediaQuality.P720, MediaQuality.fromId("720"))
+        assertEquals(MediaQuality.AudioMp3, MediaQuality.fromId("mp3"))
+        for (invalid in listOf(null, "", "-1", "0", "99999", "x")) {
+            assertEquals(MediaQuality.Default, MediaQuality.fromId(invalid))
+        }
+        assertEquals(MediaQuality.entries, MediaQuality.entriesWith(MediaQuality.P720))
+        assertEquals(
+            listOf("720", "540", "480"),
+            MediaQuality.entriesWith(MediaQuality.fromId("540")).map { it.id }.let { it.subList(4, 7) },
+        )
+        assertEquals(listOf("144", "90", "mp3"), MediaQuality.entriesWith(MediaQuality.fromId("90")).map { it.id }.subList(8, 11))
+    }
+
+    @Test
+    fun headersCantAddOtherOptions() {
+        val config = YtDlpMediaExtractor.headersConfig(
+            mapOf(
+                "Referer" to "https://a.b/",
+                "X-Quote" to "it's \"x\" \\ # \$HOME",
+                "Range" to "bytes=0-1",
+                "sec-ch-ua" to "\"Chromium\"",
+                "X-Break" to "a\n--exec calc",
+                "bad name' --exec calc" to "x",
+                "Empty" to "",
+            )
+        )
+        assertEquals(
+            "--add-headers 'Referer:https://a.b/'\n--add-headers 'X-Quote:it'\"'\"'s \"x\" \\ # \$HOME'\n",
+            config,
+        )
+        assertEquals("", YtDlpMediaExtractor.headersConfig(null))
+    }
+
+    /**
+     * needs a directory with our tools, and a server that has "hls/master.m3u8" and "dash/manifest.mpd" with
+     * separate audio, and only accepts the requests that have the referer and the cookie
+     */
+    @Test
+    fun downloadsStreams(): Unit = runBlocking {
+        val url = System.getenv("FLIX_TEST_STREAM_URL") ?: return@runBlocking
+        val tools = MediaTools(File(System.getenv("FLIX_TEST_TOOLS")), lazy { OkHttpClient() })
+        val extractor = YtDlpMediaExtractor(tools)
+        val headers = mapOf("Referer" to "http://player.test/it's", "Cookie" to "a=1; b=2")
+        for (path in listOf("hls/master.m3u8", "hls/playlist?id=1", "dash/manifest.mpd")) {
+            val source = MediaSource("$url/$path", headers, isStream = true)
+            val quality = MediaQuality.fromId("270")
+            val info = extractor.probe(source, quality)
+            val work = dir.resolve("stream")
+            val seen = mutableListOf<MediaProgress>()
+            val file = extractor.download(MediaDownloadRequest(source, quality, work, 4, 0)) {
+                synchronized(seen) { seen += it }
+            }
+            assertEquals("media.mp4", file.name)
+            assertTrue(seen.any { it is MediaProgress.Downloading })
+            val ffprobe = tools.get(MediaTool.Ffmpeg)!!.resolveSibling("ffprobe.exe")
+            val streams = ProcessBuilder(
+                ffprobe.path, "-v", "error", "-show_entries", "stream=codec_type,height", "-of", "csv=p=0", file.path
+            ).start().inputStream.bufferedReader().readLines().map { it.trim(',', ' ') }.toSet()
+            println("$path duration=${info.duration} size=${info.size} real=${file.length()} $streams")
+            assertEquals(setOf("video,270", "audio"), streams)
+            work.deleteRecursively()
+        }
+        assertFailsWith<MediaExtractorException> {
+            extractor.probe(MediaSource("$url/hls/master.m3u8", isStream = true), MediaQuality.Best)
+        }
+    }
+
     /** needs yt-dlp and ffmpeg in the PATH, and the url of a video that has separate audio */
     @Test
     fun downloadsPausesAndResumes(): Unit = runBlocking {
         val url = System.getenv("FLIX_TEST_MEDIA_URL") ?: return@runBlocking
         val extractor = YtDlpMediaExtractor(MediaTools(dir, lazy { OkHttpClient() }, managed = false))
         val work = dir.resolve("work مجلد")
-        fun request(quality: MediaQuality, limit: Long = 0) = MediaDownloadRequest(url, quality, work, 4, limit)
+        fun request(quality: MediaQuality, limit: Long = 0) = MediaDownloadRequest(MediaSource(url), quality, work, 4, limit)
 
-        assertEquals("video", extractor.probe(url, MediaQuality.P1080).title)
+        assertEquals("video", extractor.probe(MediaSource(url), MediaQuality.P1080).title)
 
         val seen = mutableListOf<MediaProgress>()
         val job = launch { extractor.download(request(MediaQuality.P720, 5_000_000)) { synchronized(seen) { seen += it } } }
@@ -133,7 +203,7 @@ class MediaExtractorTest {
         assertEquals("media.mp3", extractor.download(request(MediaQuality.AudioMp3)) {}.name)
 
         val error = assertFailsWith<MediaExtractorException> {
-            extractor.download(request(MediaQuality.Best).copy(link = "$base/missing")) {}
+            extractor.download(request(MediaQuality.Best).copy(source = MediaSource("$base/missing"))) {}
         }
         println("error=${error.message}")
     }

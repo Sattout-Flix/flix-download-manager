@@ -14,6 +14,24 @@
 
 ### Security
 
+## 1.0.2
+
+### Added
+
+- Download the streams of many more sites: HLS and DASH, also when the sound is separate from the video
+- The extension finds the streams of a page by itself, and each video has a button with its own qualities
+- When the source of a video isn't known, the button sends its page to the app
+
+### Changed
+
+- The download button is above the right corner of the video, on YouTube and all other sites
+- The quality is shown as a tag in the list of the button
+- The button is hidden in fullscreen
+
+### Fixed
+
+- The button of a video in a frame was far away from it
+
 ## 1.0.1
 
 ### Added
