@@ -1,5 +1,7 @@
 package com.abdownloadmanager.desktop
 
+import io.github.z4kn4fein.semver.Version
+import ir.amirab.downloader.DownloadSettings
 import com.abdownloadmanager.desktop.di.Di
 import com.abdownloadmanager.desktop.integration.BundledBrowserExtension
 import com.abdownloadmanager.desktop.repository.AppRepository
@@ -48,6 +50,7 @@ class MainApplication : AutoCloseable,
                 integration.boot()
                 downloadSystem.boot()
                 previousVersion.boot()
+                raiseOldDefaultThreadCount()
                 keepAwakeManager.boot()
                 //waiting for compose kmp to add multi launcher to nativeDistributions,the PR is already exists but not merger
                 //or maybe I should use a custom solution
@@ -65,6 +68,14 @@ class MainApplication : AutoCloseable,
         } catch (e: Exception) {
             globalAppExceptionHandler.onProcessIsUseless()
             throw e
+        }
+    }
+
+    /** all settings are saved, so the ones who didn't change it have the default of the version that they installed */
+    private fun raiseOldDefaultThreadCount() {
+        val previous = previousVersion.get() ?: return
+        if (previous < Version(1, 0, 3) && appRepository.threadCount.value == 8) {
+            appRepository.threadCount.value = DownloadSettings.DEFAULT_THREAD_COUNT
         }
     }
 

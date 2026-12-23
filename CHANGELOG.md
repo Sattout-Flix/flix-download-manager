@@ -14,6 +14,20 @@
 
 ### Security
 
+## 1.0.3
+
+### Changed
+
+- Downloads use 16 connections instead of 8, so they get more of the line when other programs use it too
+- Videos of YouTube are downloaded with more than one connection
+- The name field of the add window is as wide as the window
+- The link of the extension opens the page of this project
+
+### Fixed
+
+- After an update of the app, the browser kept running the old background script of the extension, so there was no download button on most sites
+- Arabic letters were cut off in the text fields
+
 ## 1.0.2
 
 ### Added

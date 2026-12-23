@@ -55,6 +55,8 @@ class YtDlpMediaExtractor(
                 add("--limit-rate"); add(request.speedLimit.toString())
             } else {
                 add("--concurrent-fragments"); add(request.connectionCount.coerceIn(1, 16).toString())
+                // otherwise the files of YouTube have only one connection
+                add("--extractor-args"); add("youtube:formats=dashy")
             }
             add("--print"); add("before_dl:$PREFIX|total|%(filesize,filesize_approx)s|%(format_id)s|%(tbr)s|%(duration)s")
             add("--print"); add("after_move:$PREFIX|file|%(filepath)s")

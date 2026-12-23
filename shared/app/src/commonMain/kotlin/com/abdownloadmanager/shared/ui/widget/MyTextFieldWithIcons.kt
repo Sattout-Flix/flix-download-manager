@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -40,6 +41,7 @@ fun MyTextFieldWithIcons(
     errorText: String? = null,
     enabled: Boolean = true,
     singleLine: Boolean = true,
+    textPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
     start: @Composable (() -> Unit)? = null,
     end: @Composable (() -> Unit)? = null,
 ) {
@@ -61,6 +63,7 @@ fun MyTextFieldWithIcons(
             interactionSource = interactionSource,
             shape = myShapes.defaultRounded,
             singleLine = singleLine,
+            textPadding = textPadding,
             enabled = enabled,
             start = start?.let {
                 {

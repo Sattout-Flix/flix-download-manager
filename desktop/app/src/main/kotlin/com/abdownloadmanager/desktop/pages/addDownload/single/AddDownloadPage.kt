@@ -88,8 +88,8 @@ fun AddDownloadPage(
             },
             modifier = Modifier
         )
+        val canAddResult by component.canAddResult.collectAsState()
         Row {
-            val canAddResult by component.canAddResult.collectAsState()
             Column(Modifier.weight(1f)) {
                 val useCategory by component.useCategory.collectAsState()
                 Spacer(Modifier.size(8.dp))
@@ -156,26 +156,6 @@ fun AddDownloadPage(
                         categoryName = isFolderChanged.categoryOrNull()?.name,
                     ),
                 )
-                val name by component.name.collectAsState()
-                Spacer(Modifier.size(8.dp))
-                NameTextField(
-                    text = name,
-                    setText = {
-                        component.setName(it)
-                    },
-                    errorText = when (canAddResult) {
-                        is CanAddResult.DownloadAlreadyExists -> {
-                            if (onDuplicateStrategy == null) {
-                                myStringResource(Res.string.download_already_exists)
-                            } else {
-                                null
-                            }
-                        }
-
-                        CanAddResult.InvalidFileName -> myStringResource(Res.string.invalid_file_name)
-                        else -> null
-                    }.takeIf { name.isNotEmpty() }
-                )
             }
             Spacer(Modifier.size(24.dp))
             Column(
@@ -189,6 +169,26 @@ fun AddDownloadPage(
                 ConfigActionsButtons(component)
             }
         }
+        val name by component.name.collectAsState()
+        Spacer(Modifier.size(8.dp))
+        NameTextField(
+            text = name,
+            setText = {
+                component.setName(it)
+            },
+            errorText = when (canAddResult) {
+                is CanAddResult.DownloadAlreadyExists -> {
+                    if (onDuplicateStrategy == null) {
+                        myStringResource(Res.string.download_already_exists)
+                    } else {
+                        null
+                    }
+                }
+
+                CanAddResult.InvalidFileName -> myStringResource(Res.string.invalid_file_name)
+                else -> null
+            }.takeIf { name.isNotEmpty() }
+        )
         Spacer(Modifier.weight(1f))
         MainActionButtons(component)
         if (component.showSolutionsOnDuplicateDownloadUi) {
@@ -634,6 +634,7 @@ private fun NameTextField(
         myStringResource(Res.string.name),
         modifier = Modifier.fillMaxWidth(),
         errorText = errorText,
+        textPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
     )
 }
 

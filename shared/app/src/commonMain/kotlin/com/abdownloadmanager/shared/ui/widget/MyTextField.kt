@@ -1,5 +1,7 @@
 package com.abdownloadmanager.shared.ui.widget
 
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.text.style.LineHeightStyle
 import com.abdownloadmanager.shared.util.ui.LocalContentColor
 import com.abdownloadmanager.shared.util.ui.LocalTextStyle
 import com.abdownloadmanager.shared.util.ui.myColors
@@ -53,7 +55,7 @@ fun MyTextField(
     focusedBorderColor: Color = myColors.primary,
     borderColor: Color = myColors.onBackground / 0.1f,
     shape: Shape = myShapes.defaultRounded,
-    textPadding: PaddingValues = PaddingValues(8.dp),
+    textPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 5.dp),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     fontSize: TextUnit = TextUnit.Unspecified,
     enabled: Boolean = true,
@@ -129,7 +131,13 @@ fun MyTextField(
                     color = LocalContentColor.current.ifThen(!enabled) {
                         copy(0.5f)
                     },
-                    fontSize = fontSize
+                    fontSize = fontSize,
+                    // the height is for the letters of our font, and the ones that it doesn't have (like Arabic) are taller
+                    lineHeight = 1.6.em,
+                    lineHeightStyle = LineHeightStyle(
+                        alignment = LineHeightStyle.Alignment.Center,
+                        trim = LineHeightStyle.Trim.None,
+                    ),
                 )
             ),
             decorationBox = {
