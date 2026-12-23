@@ -1,5 +1,7 @@
 package com.abdownloadmanager.desktop.pages.home
 
+import com.abdownloadmanager.shared.util.ui.theme.myShapes
+import androidx.compose.ui.draw.clip
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import com.abdownloadmanager.shared.util.ui.myColors
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
@@ -135,6 +137,7 @@ private fun ActionIconWithLabel(
     ) {
         Column(
             modifier = Modifier
+                .clip(myShapes.defaultRounded)
                 .clickable(enabled = enabled, onClick = onClick)
                 .ifThen(!enabled) {
                     alpha(0.5f)

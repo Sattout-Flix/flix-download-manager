@@ -1,5 +1,8 @@
 package com.abdownloadmanager.desktop.pages.settings
 
+import com.abdownloadmanager.desktop.window.custom.WindowSidePanel
+import com.abdownloadmanager.desktop.pages.home.sections.navItem
+import com.abdownloadmanager.desktop.pages.home.sections.NavItemIcon
 import com.abdownloadmanager.shared.util.ui.WithContentAlpha
 import com.abdownloadmanager.desktop.window.custom.WindowIcon
 import ir.amirab.util.compose.IconSource
@@ -40,12 +43,9 @@ private fun SideBar(
     settingsComponent: DesktopSettingsComponent,
     modifier: Modifier = Modifier,
 ) {
-    val shape = myShapes.defaultRounded
     Column(
-        modifier
-            .fillMaxHeight()
-            .border(1.dp, myColors.surface / 0.5f, shape)
-            .clip(shape)
+        modifier.fillMaxHeight(),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
 //        var searchText by remember { mutableStateOf("") }
 //        SearchBox(
@@ -69,85 +69,34 @@ private fun SideBar(
 
 @Composable
 private fun SideBarItem(icon: IconSource, name: String, isSelected: Boolean, onClick: () -> Unit) {
-    Box(
+    Row(
         Modifier
-            .height(IntrinsicSize.Max)
-            .ifThen(isSelected) {
-                background(myColors.onBackground / 0.05f)
-            }
+            .fillMaxWidth()
+            .navItem(isSelected)
             .selectable(
                 selected = isSelected,
                 onClick = onClick
             )
+            .padding(vertical = 10.dp, horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .padding(vertical = 8.dp)
-                .padding(start = 16.dp)
-                .padding(end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            WithContentAlpha(if (isSelected) 1f else 0.75f) {
+        WithContentAlpha(if (isSelected) 1f else 0.75f) {
+            NavItemIcon(isSelected) {
                 MyIcon(
                     icon,
                     null,
                     Modifier.size(16.dp)
                 )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    name,
-                    Modifier.weight(1f),
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = myTextSizes.lg,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1,
-                )
             }
-        }
-        AnimatedVisibility(
-            isSelected,
-            modifier = Modifier
-                .align(Alignment.CenterStart),
-            enter = scaleIn(),
-            exit = scaleOut(),
-        ) {
-            Spacer(
-                Modifier
-                    .height(16.dp)
-                    .width(3.dp)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 0.dp,
-                            bottomStart = 0.dp,
-                            bottomEnd = 12.dp,
-                            topEnd = 12.dp,
-                        )
-                    )
-                    .background(myColors.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                name,
+                Modifier.weight(1f),
+                fontWeight = FontWeight.Bold,
+                fontSize = myTextSizes.lg,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
             )
-        }
-        if (isSelected) {
-            listOf(
-                Alignment.TopCenter,
-                Alignment.BottomCenter,
-            ).forEach {
-                Spacer(
-                    Modifier
-                        .align(it)
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    Color.Transparent,
-                                    myColors.onBackground / 0.1f,
-                                    myColors.onBackground / 0.1f,
-                                    Color.Transparent,
-                                )
-                            )
-                        )
-                )
-            }
         }
     }
 }
@@ -160,14 +109,9 @@ fun SettingsPage(
 //    WindowIcon(MyIcons.settings)
     WindowIcon(MyIcons.appIcon)
     Column {
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(myColors.surface)
-        )
         Row {
-            var sideBarWidth by remember { mutableStateOf(250.dp) }
+            var sideBarWidth by remember { mutableStateOf(216.dp) }
+            WindowSidePanel(sideBarWidth, titleBarHeight = null)
             SideBar(
                 settingsComponent,
                 Modifier
@@ -178,7 +122,9 @@ fun SettingsPage(
             val currentConfigurables by settingsComponent.configurables.collectAsState()
             Handle(
                 Modifier.width(5.dp).fillMaxHeight(),
-                orientation = Orientation.Horizontal
+                orientation = Orientation.Horizontal,
+                color = myColors.primary / 0.4f,
+                inactiveColor = Color.Transparent,
             ) {
                 sideBarWidth = (sideBarWidth + it).coerceIn(150.dp..300.dp)
             }

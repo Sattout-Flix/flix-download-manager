@@ -1,5 +1,7 @@
 package com.abdownloadmanager.shared.ui.widget.menu.custom
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.abdownloadmanager.shared.util.div
 import com.abdownloadmanager.shared.util.ui.myColors
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
 import ir.amirab.util.ifThen
@@ -46,7 +48,7 @@ fun MenuBar(
                             openedItem = subMenu
                         }
                         .ifThen(isSelected) {
-                            background(myColors.surface)
+                            background(myColors.onBackground / 0.08f)
                         }
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                         .wrapContentHeight(Alignment.CenterVertically)
@@ -65,7 +67,7 @@ fun MenuBar(
                         focusable = false,
                     ) {
                         CompositionLocalProvider(
-                            LocalMenuBoxClip provides RectangleShape
+                            LocalMenuBoxClip provides RoundedCornerShape(12.dp)
                         ) {
                             SubMenu(subMenu, onRequestClose = onRequestClose)
                         }

@@ -27,6 +27,7 @@ import com.abdownloadmanager.shared.util.perhostsettings.PerHostSettingsManager
 import com.abdownloadmanager.shared.util.perhostsettings.getSettingsForURL
 import com.arkivanov.decompose.ComponentContext
 import ir.amirab.downloader.NewDownloadItemProps
+import ir.amirab.downloader.downloaditem.media.MediaDownloadCredentials
 import ir.amirab.downloader.downloaditem.DownloadJobExtraConfig
 import ir.amirab.downloader.downloaditem.DownloadStatus
 import ir.amirab.downloader.downloaditem.EmptyContext
@@ -419,15 +420,22 @@ abstract class BaseAddSingleDownloadComponent(
 
     fun handleSilentImport(silentImport: SilentImportOptions) {
         scope.launch {
+            // the name of a video is only known after its page is read
+            val isMedia = credentials.value is MediaDownloadCredentials
             try {
-                withTimeout(2.seconds) {
+                withTimeout(if (isMedia) 30.seconds else 2.seconds) {
                     // ensure all values are set!
                     credentials.map { it.link }.first { it.isNotEmpty() }
                     folder.first { it.isNotEmpty() }
                     name.first { it.isNotEmpty() }
                 }
             } catch (_: Exception) {
-                onRequestClose()
+                if (isMedia) {
+                    // slow connection or the tools are being downloaded, let the user see it
+                    _shouldShowWindow.value = true
+                } else {
+                    onRequestClose()
+                }
                 return@launch
             }
             val failAutoAdd = async {

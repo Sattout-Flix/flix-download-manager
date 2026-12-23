@@ -173,8 +173,46 @@ object DefaultThemes {
     )
 
 
+    // the five colors of the glass look, the first one is the default of the app
+    val glassOrange = glass("glass_orange", "Glass Orange", Color(0xFFFF7A00), Color(0xFFFFA040))
+    val glassBlue = glass("glass_blue", "Glass Blue", Color(0xFF2F7DF6), Color(0xFF7DBCFF))
+    val glassYellow = glass("glass_yellow", "Glass Yellow", Color(0xFFF5B800), Color(0xFFFFD45C), Color(0xFF241800))
+    val glassGreen = glass("glass_green", "Glass Green", Color(0xFF20B254), Color(0xFF74E6A0))
+    val glassPurple = glass("glass_purple", "Glass Purple", Color(0xFF8B5CF6), Color(0xFFC4A8FF))
+
+    val glassThemes = listOf(glassOrange, glassBlue, glassYellow, glassGreen, glassPurple)
+
+    private fun glass(
+        id: String,
+        name: String,
+        accent: Color,
+        lightAccent: Color,
+        onAccent: Color = Color.White,
+    ) = MyColors(
+        id = id,
+        name = name,
+        primary = accent,
+        primaryVariant = lightAccent,
+        onPrimary = onAccent,
+        secondary = lightAccent,
+        onSecondary = Color(0xFF14100A),
+        background = Color(0xFF0B0D12),
+        onBackground = Color(0xFFF4F6FA),
+        surface = Color(0xFF1B1F2A),
+        onSurface = Color(0xFFF4F6FA),
+        error = Color(0xFFF87171),
+        onError = Color.White,
+        success = Color(0xFF4ADE80),
+        onSuccess = Color(0xFF052E16),
+        warning = Color(0xFFFFB45E),
+        onWarning = Color(0xFF2A1600),
+        info = Color(0xFF66A9FF),
+        onInfo = Color(0xFF061C60),
+        isLight = false,
+    )
+
     fun getAll(): List<MyColors> {
-        return listOf(
+        return glassThemes + listOf(
             dark,
             light,
             obsidian,
@@ -185,6 +223,6 @@ object DefaultThemes {
         )
     }
 
-    fun getDefaultDark() = dark
+    fun getDefaultDark() = glassOrange
     fun getDefaultLight() = light
 }

@@ -1,5 +1,6 @@
 package com.abdownloadmanager.shared.ui.widget.table.customtable.styled
 
+import com.abdownloadmanager.shared.util.div
 import com.abdownloadmanager.shared.util.ui.myColors
 import com.abdownloadmanager.shared.ui.widget.table.customtable.TableScope
 import com.abdownloadmanager.shared.util.ui.WithContentAlpha
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.shared.util.ui.theme.myShapes
@@ -25,13 +25,8 @@ fun TableScope.MyStyledTableHeader(
         Box(Modifier
             .widthIn(getTableSize().visibleWidth)
             .padding(bottom = 1.dp)
-            .shadow(
-                elevation = 1.dp,
-                shape = shape,
-            )
-            .padding(bottom = 1.dp)
             .clip(shape)
-            .background(myColors.surface)
+            .background(myColors.onBackground / 0.05f)
             .padding(vertical = 8.dp, horizontal = itemHorizontalPadding)
         ) {
             content()

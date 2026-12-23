@@ -9,8 +9,8 @@ import ir.amirab.downloader.DownloadSettings
 expect object PlatformDefaultSettings : DefaultAppSettings
 
 abstract class DefaultAppSettings {
-    open val theme: String get() = "dark"
-    open val defaultDarkTheme: String get() = "dark"
+    open val theme: String get() = "glass_orange"
+    open val defaultDarkTheme: String get() = "glass_orange"
     open val defaultLightTheme: String get() = "light"
     open val language: String? get() = null
     open val font: String? get() = null

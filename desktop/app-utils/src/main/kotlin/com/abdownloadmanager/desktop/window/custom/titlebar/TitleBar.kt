@@ -1,5 +1,6 @@
 package com.abdownloadmanager.desktop.window.custom.titlebar
 
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -11,6 +12,9 @@ import com.abdownloadmanager.desktop.window.custom.titlebar.mac.MacTitleBar
 import com.abdownloadmanager.desktop.window.custom.titlebar.windows.WindowsTitleBar
 import ir.amirab.util.platform.Platform
 import ir.amirab.util.platform.asDesktop
+
+/** null means the default height of the platform */
+internal val LocalTitleBarHeight = compositionLocalOf<Dp?> { null }
 
 interface TitleBar {
     val titleBarHeight: Dp

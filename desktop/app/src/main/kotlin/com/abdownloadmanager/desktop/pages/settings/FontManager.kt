@@ -1,5 +1,6 @@
 package com.abdownloadmanager.desktop.pages.settings
 
+import com.abdownloadmanager.desktop.ui.AppFonts
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.FontFamily
@@ -32,7 +33,7 @@ class FontManager(
             id = DEFAULT_FONT_ID,
             uri = "",
             name = Res.string.default.asStringSource(),
-            fontFamily = FontFamily.Default,
+            fontFamily = AppFonts.text,
         )
 
         fun getUsableFontFamilyNamesOfSystem(): List<String> {

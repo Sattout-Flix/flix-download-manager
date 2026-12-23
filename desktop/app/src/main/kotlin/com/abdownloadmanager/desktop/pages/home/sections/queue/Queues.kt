@@ -1,5 +1,7 @@
 package com.abdownloadmanager.desktop.pages.home.sections.queue
 
+import com.abdownloadmanager.desktop.pages.home.sections.navItem
+import com.abdownloadmanager.desktop.pages.home.sections.NavItemIcon
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.animateColorAsState
@@ -78,7 +80,6 @@ internal fun QueuesSection(
 
     val currentSelectedQueue = component.filterState.queueFilter
     val queues by component.queueManager.queues.collectAsState()
-    val clipShape = myShapes.defaultRounded
     val showQueueOption by component.queueActions.collectAsState()
 
     fun showQueueOption(downloadQueue: DownloadQueue?) {
@@ -92,10 +93,6 @@ internal fun QueuesSection(
     val (isExpanded, setExpanded) = remember { mutableStateOf(true) }
     Column(
         modifier
-            .padding(start = 16.dp)
-            .clip(clipShape)
-            .border(1.dp, myColors.surface, clipShape)
-            .padding(1.dp),
     ) {
         ExpandableItem(
             isExpanded = isExpanded,
@@ -109,6 +106,7 @@ internal fun QueuesSection(
                 Box(
                     Modifier
                         .height(IntrinsicSize.Max)
+                        .navItem(false)
                         .clickable(
                             onClick = {
                                 setExpanded(!isExpanded)
@@ -116,9 +114,9 @@ internal fun QueuesSection(
                         )
                 ) {
                     Row(
-                        Modifier.padding(vertical = 4.dp)
-                            .padding(start = 16.dp)
-                            .padding(end = 2.dp),
+                        Modifier.padding(vertical = 6.dp)
+                            .padding(start = 12.dp)
+                            .padding(end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         WithContentAlpha(0.75f) {
@@ -127,11 +125,11 @@ internal fun QueuesSection(
                                 null,
                                 Modifier.size(mySpacings.iconSize)
                             )
-                            Spacer(Modifier.width(4.dp))
+                            Spacer(Modifier.width(10.dp))
                             Text(
                                 myStringResource(Res.string.queues),
                                 Modifier.weight(1f),
-                                fontWeight = FontWeight.Normal,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = myTextSizes.lg,
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1,
@@ -153,7 +151,7 @@ internal fun QueuesSection(
             },
             body = {
                 Column {
-                    queues.forEachIndexed { index, queue ->
+                    queues.forEach { queue ->
                         key(queue.id) {
                             QueueFilterItem(
                                 modifier = Modifier
@@ -171,8 +169,6 @@ internal fun QueuesSection(
                                 },
                                 queueModel = queue.queueModel.collectAsState().value,
                                 isActive = queue.activeFlow.collectAsState().value,
-                                parentShape = clipShape,
-                                isLast = queues.lastIndex == index
                             )
                         }
                     }
@@ -198,9 +194,6 @@ private fun QueueFilterItem(
     queueModel: QueueModel,
     isActive: Boolean,
     modifier: Modifier = Modifier,
-    // I add this to properly create border on drag when the item is in the last position
-    isLast: Boolean,
-    parentShape: RoundedCornerShape,
 ) {
     var isDraggingOnMe by remember { mutableStateOf(false) }
     Box(
@@ -210,11 +203,7 @@ private fun QueueFilterItem(
                 onDragDone = { isDraggingOnMe = false },
                 onItemsDropped = onItemsDroppedInQueue,
             )
-            .background(
-                if (isSelected) {
-                    myColors.onBackground / 0.05f
-                } else Color.Transparent
-            )
+            .navItem(isSelected)
             .ifThen(isDraggingOnMe) {
                 val infiniteTransition = rememberInfiniteTransition()
                 val color by infiniteTransition.animateColor(
@@ -225,17 +214,7 @@ private fun QueueFilterItem(
                         repeatMode = RepeatMode.Reverse
                     )
                 )
-                val shape = RoundedCornerShape(0.dp).let {
-                    when {
-                        isLast -> it.copy(
-                            bottomStart = parentShape.bottomStart,
-                            bottomEnd = parentShape.bottomEnd,
-                        )
-
-                        else -> it
-                    }
-                }
-                border(1.dp, color, shape)
+                border(1.dp, color, myShapes.defaultRounded)
             }
             .selectable(
                 selected = isSelected,
@@ -252,22 +231,24 @@ private fun QueueFilterItem(
         }
         Row(
             Modifier
-                .padding(start = 24.dp)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(start = 26.dp, end = 4.dp)
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WithContentAlpha(if (isSelected) 1f else 0.75f) {
-                MyIcon(
-                    MyIcons.folder,
-                    null,
-                    Modifier.size(mySpacings.iconSize)
-                )
-                Spacer(Modifier.width(4.dp))
+                NavItemIcon(isSelected) {
+                    MyIcon(
+                        MyIcons.folder,
+                        null,
+                        Modifier.size(mySpacings.iconSize)
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
                 Text(
                     queueModel.name,
                     Modifier.weight(1f),
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = myTextSizes.lg,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    fontSize = myTextSizes.base,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                 )
@@ -284,27 +265,6 @@ private fun QueueFilterItem(
                     color = counterColor
                 )
             }
-        }
-        AnimatedVisibility(
-            isSelected,
-            modifier = Modifier.align(Alignment.CenterStart),
-            enter = scaleIn(),
-            exit = scaleOut(),
-        ) {
-            Spacer(
-                Modifier
-                    .height(16.dp)
-                    .width(3.dp)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 0.dp,
-                            bottomStart = 0.dp,
-                            bottomEnd = 12.dp,
-                            topEnd = 12.dp,
-                        )
-                    )
-                    .background(myColors.primary)
-            )
         }
     }
 }

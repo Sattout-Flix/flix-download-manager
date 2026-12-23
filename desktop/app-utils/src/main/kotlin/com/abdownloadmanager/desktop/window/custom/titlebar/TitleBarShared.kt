@@ -48,14 +48,14 @@ internal fun CommonTitleBarContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(Modifier.width(16.dp))
-            windowIcon?.let {
+            windowIcon?.takeIf { titlePosition.visible }?.let {
                 WithContentAlpha(1f) {
                     Image(it, null, Modifier.size(16.dp))
                 }
                 Spacer(Modifier.width(8.dp))
             }
         }
-        if (!titlePosition.afterStart) {
+        if (titlePosition.visible && !titlePosition.afterStart) {
             Title(
                 modifier = Modifier
                     .ifThen(titlePosition.centered) {
@@ -76,7 +76,7 @@ internal fun CommonTitleBarContent(
                 Spacer(Modifier.width(8.dp))
             }
         }
-        if (titlePosition.afterStart) {
+        if (titlePosition.visible && titlePosition.afterStart) {
             Title(
                 modifier = Modifier
                     .weight(1f)
@@ -87,7 +87,7 @@ internal fun CommonTitleBarContent(
                 title = title
             )
         }
-        if (!titlePosition.centered && !titlePosition.afterStart) {
+        if (!titlePosition.visible || !titlePosition.centered && !titlePosition.afterStart) {
             Spacer(Modifier.weight(1f))
         }
         end?.let {
@@ -138,7 +138,7 @@ internal fun CommonRenderTitleBar(
     onRequestToggleMaximize: (() -> Unit)?,
 ) {
     Row(
-        modifier.height(titleBar.titleBarHeight),
+        modifier.height(LocalTitleBarHeight.current ?: titleBar.titleBarHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val systemButtonsAtFirst = titleBar.systemButtonsPosition.isLeft

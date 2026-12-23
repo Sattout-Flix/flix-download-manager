@@ -208,6 +208,7 @@ private fun MyColors.toThemeInfo(): ThemeInfo {
     return ThemeInfo(
         id = id,
         name = name.asStringSource(),
-        color = surface,
+        // the glass themes have the same surface, only their accent tells them apart
+        color = if (this in DefaultThemes.glassThemes) primary else surface,
     )
 }

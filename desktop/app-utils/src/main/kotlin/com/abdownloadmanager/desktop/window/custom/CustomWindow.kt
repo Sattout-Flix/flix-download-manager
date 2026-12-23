@@ -1,5 +1,7 @@
 package com.abdownloadmanager.desktop.window.custom
 
+import com.abdownloadmanager.desktop.window.custom.titlebar.LocalTitleBarHeight
+import com.abdownloadmanager.shared.util.ui.widget.glassWindow
 import com.abdownloadmanager.shared.util.ui.WithContentColor
 import ir.amirab.util.compose.IconSource
 import androidx.compose.foundation.background
@@ -72,9 +74,10 @@ private fun FrameWindowScope.CustomWindowFrame(
     title: String,
     titlePosition: TitlePosition,
     windowIcon: Painter? = null,
-    background: Color,
     onBackground: Color,
     isLight: Boolean,
+    sidePanelWidth: Dp,
+    titleBarHeight: Dp?,
     start: (@Composable () -> Unit)?,
     end: (@Composable () -> Unit)?,
     content: @Composable () -> Unit,
@@ -91,19 +94,21 @@ private fun FrameWindowScope.CustomWindowFrame(
                             .padding(1.dp)
                     }
                 }
-                .background(background)
+                .glassWindow(myColors, sidePanelWidth)
         ) {
             WithTitleBarDirection {
-                SnapDraggableToolbar(
-                    title = title,
-                    windowIcon = windowIcon,
-                    titlePosition = titlePosition,
-                    start = start,
-                    end = end,
-                    onRequestMinimize = onRequestMinimize,
-                    onRequestClose = onRequestClose,
-                    onRequestToggleMaximize = onRequestToggleMaximize
-                )
+                CompositionLocalProvider(LocalTitleBarHeight provides titleBarHeight) {
+                    SnapDraggableToolbar(
+                        title = title,
+                        windowIcon = windowIcon,
+                        titlePosition = titlePosition,
+                        start = start,
+                        end = end,
+                        onRequestMinimize = onRequestMinimize,
+                        onRequestClose = onRequestClose,
+                        onRequestToggleMaximize = onRequestToggleMaximize
+                    )
+                }
             }
 
             content()
@@ -445,9 +450,10 @@ fun CustomWindow(
                     title = title,
                     titlePosition = titlePosition,
                     windowIcon = icon,
-                    background = background,
                     onBackground = myColors.onBackground,
                     isLight = isLight,
+                    sidePanelWidth = windowController.sidePanelWidth,
+                    titleBarHeight = windowController.titleBarHeight,
                     start = start,
                     end = end,
                 ) {
@@ -496,6 +502,10 @@ class WindowController(
     var icon by mutableStateOf(icon)
     var start: (@Composable () -> Unit)? by mutableStateOf(null)
     var end: (@Composable () -> Unit)? by mutableStateOf(null)
+
+    /** the side column of the window, painted from the title bar down to the bottom */
+    var sidePanelWidth: Dp by mutableStateOf(0.dp)
+    var titleBarHeight: Dp? by mutableStateOf(null)
 }
 
 @Immutable
@@ -503,6 +513,8 @@ data class TitlePosition(
     val centered: Boolean = false,
     val afterStart: Boolean = false,
     val padding: PaddingValues = PaddingValues(0.dp),
+    /** false when the window shows its icon and name by itself */
+    val visible: Boolean = true,
 ) {
     companion object {
         fun default() = TitlePosition()
@@ -532,6 +544,22 @@ private val LocalWindowController =
     compositionLocalOf<WindowController> { error("window controller not provided") }
 private val LocalWindowState =
     compositionLocalOf<WindowState> { error("window controller not provided") }
+
+/** a taller title bar over a side column, null or zero for the usual one */
+@Composable
+fun WindowSidePanel(width: Dp, titleBarHeight: Dp?) {
+    val c = LocalWindowController.current
+    SideEffect {
+        c.sidePanelWidth = width
+        c.titleBarHeight = titleBarHeight
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            c.sidePanelWidth = 0.dp
+            c.titleBarHeight = null
+        }
+    }
+}
 
 @Composable
 fun WindowStart(content: @Composable () -> Unit) {

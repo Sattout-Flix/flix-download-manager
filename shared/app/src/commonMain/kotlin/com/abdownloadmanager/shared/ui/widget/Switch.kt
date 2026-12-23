@@ -1,5 +1,7 @@
 package com.abdownloadmanager.shared.ui.widget
 
+import androidx.compose.ui.graphics.SolidColor
+import com.abdownloadmanager.shared.util.ui.widget.accentBrush
 import com.abdownloadmanager.shared.util.ui.myColors
 import ir.amirab.util.ifThen
 import com.abdownloadmanager.shared.util.div
@@ -15,7 +17,6 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -36,9 +37,9 @@ fun Switch(
             }
             .background(
                 if (checked) {
-                    myColors.primaryGradient
+                    myColors.accentBrush
                 }else {
-                    Brush.linearGradient(listOf(Color.Gray,Color.Gray))
+                    SolidColor(myColors.onBackground / 0.16f)
                 }
             )
             .toggleable(
@@ -65,7 +66,7 @@ fun Switch(
                     )
                 )
                 .clip(CircleShape)
-                .background(myColors.onPrimaryGradient / animateFloatAsState(if (checked) 1f else 0.5f).value)
+                .background(Color.White / animateFloatAsState(if (checked) 1f else 0.5f).value)
         )
     }
 }

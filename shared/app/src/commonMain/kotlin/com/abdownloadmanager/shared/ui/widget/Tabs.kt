@@ -1,5 +1,7 @@
 package com.abdownloadmanager.shared.ui.widget
 
+import com.abdownloadmanager.shared.util.ui.theme.myShapes
+import androidx.compose.ui.draw.clip
 import ir.amirab.util.compose.IconSource
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import com.abdownloadmanager.shared.util.ui.myColors
@@ -43,6 +45,7 @@ fun MyTab(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .clip(myShapes.defaultRounded)
                 .ifThen(selected) {
                     background(selectionBackground)
                 }

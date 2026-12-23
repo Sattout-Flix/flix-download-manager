@@ -1,5 +1,6 @@
 package com.abdownloadmanager.shared.util.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.animateColor
 import com.abdownloadmanager.shared.util.darker
 import com.abdownloadmanager.shared.util.div
@@ -75,7 +76,8 @@ data class MyColors(
     val primaryGradient by lazy {
         Brush.linearGradient(primaryGradientColors)
     }
-    val onPrimaryGradient = Color.White
+    // white isn't readable on a bright accent like yellow
+    val onPrimaryGradient = if (primary.luminance() > 0.5f) onPrimary else Color.White
 
     fun selectionGradient(
         startAlpha: Float = 1f, endAlpha: Float = 0f,

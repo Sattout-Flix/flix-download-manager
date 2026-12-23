@@ -46,7 +46,7 @@ actual fun myPlatformScrollbarStyle(): ScrollbarStyle {
 }
 
 private val desktopTextSizes = TextSizes(
-    xs = 8.sp,
+    xs = 9.sp,
     sm = 10.sp,
     base = 12.sp,
     lg = 14.sp,
@@ -65,7 +65,7 @@ private val desktopSpacings = MySpacings(
 )
 
 val desktopShapes = MyShapes(
-    defaultRounded = RoundedCornerShape(6.dp)
+    defaultRounded = RoundedCornerShape(10.dp)
 )
 
 @Composable

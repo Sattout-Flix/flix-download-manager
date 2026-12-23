@@ -1,5 +1,16 @@
 package com.abdownloadmanager.desktop.pages.home
 
+import com.abdownloadmanager.shared.util.isolateLtr
+import com.abdownloadmanager.shared.util.ui.widget.glassCard
+import com.abdownloadmanager.shared.util.ui.LocalTitleBarDirection
+import com.abdownloadmanager.desktop.window.custom.WindowSidePanel
+import com.abdownloadmanager.desktop.utils.AppInfo
+import com.abdownloadmanager.desktop.pages.home.sections.Wordmark
+import com.abdownloadmanager.desktop.pages.home.sections.HomeHero
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -201,29 +212,38 @@ fun HomePage(component: HomeComponent) {
         )
     }
     val mergeTopBar = shouldMergeTopBarWithTitleBar(component)
-    if (mergeTopBar) {
-        WindowTitlePosition(
-            TitlePosition(
-                centered = true,
-                afterStart = true,
-                padding = PaddingValues(end = 32.dp)
-            )
-        )
-        WindowStart {
-            HomeMenuBar(component, Modifier.fillMaxHeight())
+    val categoriesWidth by component.categoriesWidth.collectAsState()
+    // on Windows the title bar is always left to right, the side column isn't
+    val isBrandInTitleBar = LocalLayoutDirection.current == LocalTitleBarDirection.current
+    WindowSidePanel(categoriesWidth, titleBarHeight = 48.dp)
+    WindowTitlePosition(TitlePosition(visible = false))
+    WindowStart {
+        Row(Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+            if (isBrandInTitleBar) {
+                Brand(
+                    Modifier
+                        .width((categoriesWidth - TITLE_BAR_START_PADDING).coerceAtLeast(BRAND_WIDTH))
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            if (mergeTopBar) {
+                HomeMenuBar(component, Modifier.clip(myShapes.defaultRounded).height(30.dp))
+            }
         }
+    }
+    if (mergeTopBar) {
         WindowEnd {
             HomeSearch(
                 component = component,
                 modifier = Modifier
                     .fillMaxHeight()
-                    .padding(vertical = 2.dp)
+                    .padding(vertical = 8.dp)
             )
+            if (!isBrandInTitleBar) {
+                // the side column is below the window's buttons, stay out of it
+                Spacer(Modifier.width((categoriesWidth - WINDOW_BUTTONS_WIDTH).coerceAtLeast(0.dp)))
+            }
         }
-    } else {
-        WindowTitlePosition(
-            TitlePosition(centered = false, afterStart = false)
-        )
     }
 
     Box(
@@ -284,49 +304,65 @@ fun HomePage(component: HomeComponent) {
                 animateFloatAsState(if (isDragging) 0.2f else 1f).value
             )
         ) {
-            if (!mergeTopBar) {
-                WithTitleBarDirection {
-                    Spacer(Modifier.height(4.dp))
-                    TopBar(component)
-                    Spacer(Modifier.height(6.dp))
-                }
-            }
-            Spacer(
-                Modifier.fillMaxWidth()
-                    .height(1.dp)
-                    .background(myColors.surface)
-            )
             Row {
-                val categoriesWidth by component.categoriesWidth.collectAsState()
-                Column(
-                    Modifier
-                        .padding(top = 8.dp).width(categoriesWidth)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Categories(
-                        modifier = Modifier.fillMaxWidth(),
-                        component = component,
-                    )
-                    Spacer(Modifier.size(8.dp))
-                    QueuesSection(
-                        modifier = Modifier.fillMaxWidth(),
-                        component = component,
-                    )
-                    Spacer(Modifier.size(8.dp))
+                Column(Modifier.width(categoriesWidth).fillMaxHeight()) {
+                    if (!isBrandInTitleBar) {
+                        Brand(Modifier.padding(horizontal = 18.dp).padding(bottom = 10.dp))
+                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Categories(
+                            modifier = Modifier.fillMaxWidth(),
+                            component = component,
+                        )
+                        Spacer(
+                            Modifier
+                                .padding(horizontal = 8.dp, vertical = 10.dp)
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(myColors.onBackground / 0.07f)
+                        )
+                        QueuesSection(
+                            modifier = Modifier.fillMaxWidth(),
+                            component = component,
+                        )
+                    }
+                    WithContentAlpha(0.5f) {
+                        Text(
+                            "${AppInfo.version}".isolateLtr(),
+                            Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                            maxLines = 1,
+                            fontSize = myTextSizes.base,
+                        )
+                    }
                 }
-                Spacer(Modifier.size(8.dp))
                 //split pane
                 Handle(
                     Modifier.width(5.dp)
-                        .fillMaxHeight()
+                        .fillMaxHeight(),
+                    color = myColors.primary / 0.4f,
+                    inactiveColor = Color.Transparent,
                 ) { delta ->
                     component.setCategoriesWidth { it + delta }
                 }
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).padding(start = 9.dp, end = 14.dp)) {
+                    if (!mergeTopBar) {
+                        WithTitleBarDirection {
+                            TopBar(component)
+                            Spacer(Modifier.height(6.dp))
+                        }
+                    }
+                    if (isThereRoomForHero()) {
+                        HomeHero(component, Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(10.dp))
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Spacer(Modifier.size(4.dp))
                         AddUrlButton {
                             component.requestEnterNewURL()
                         }
@@ -335,12 +371,14 @@ fun HomePage(component: HomeComponent) {
                             component.showLabels.collectAsState().value
                         )
                     }
+                    Spacer(Modifier.height(8.dp))
                     var lastSelected by remember { mutableStateOf(null as Long?) }
                     DownloadList(
                         modifier = Modifier
-                            .padding(horizontal = 4.dp)
                             .fillMaxWidth()
-                            .weight(1f),
+                            .weight(1f)
+                            .glassCard(RoundedCornerShape(16.dp))
+                            .padding(6.dp),
                         downloadList = listState,
                         downloadOptions = component.downloadOptions.collectAsState().value,
                         onRequestCloseOption = {
@@ -366,14 +404,6 @@ fun HomePage(component: HomeComponent) {
                         categoryManager = component.categoryManager,
                         lazyListState = lazyListState,
                         failedDownloadReasons = component.failedDownloads.collectAsState().value,
-                    )
-                    Spacer(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(2.dp)
-                            .background(
-                                myColors.surface
-                            )
                     )
                     Footer(component)
                 }
@@ -403,6 +433,39 @@ fun HomePage(component: HomeComponent) {
             data = it,
             onClose = component::closeQRCodeScreen
         )
+    }
+}
+
+private val BRAND_WIDTH = 96.dp
+private val WINDOW_BUTTONS_WIDTH = 144.dp
+
+/** what the title bar leaves empty before its content */
+private val TITLE_BAR_START_PADDING = 16.dp
+
+@Composable
+private fun Brand(modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Image(MyIcons.appIcon.rememberPainter(), null, Modifier.size(28.dp))
+        Spacer(Modifier.width(8.dp))
+        Wordmark(
+            fontSize = 20.sp,
+            brush = Brush.verticalGradient(
+                if (myColors.isLight) {
+                    listOf(myColors.onBackground, myColors.onBackground)
+                } else {
+                    listOf(Color.White, lerp(myColors.primaryVariant, Color.White, 0.55f))
+                }
+            ),
+        )
+    }
+}
+
+/** in a small window the list is more important */
+@Composable
+private fun isThereRoomForHero(): Boolean {
+    val size = LocalWindowInfo.current.containerSize
+    return LocalDensity.current.run {
+        size.height.toDp() >= 560.dp && size.width.toDp() >= 900.dp
     }
 }
 
@@ -735,7 +798,6 @@ private fun Categories(
     val currentTypeFilter = component.filterState.typeCategoryFilter
     val currentStatusFilter = component.filterState.statusFilter
     val categories by component.categoryManager.categoriesFlow.collectAsState()
-    val clipShape = myShapes.defaultRounded
     val showCategoryOption by component.categoryActions.collectAsState()
 
     fun showCategoryOption(item: Category?) {
@@ -747,10 +809,6 @@ private fun Categories(
     }
     Column(
         modifier
-            .padding(start = 16.dp)
-            .clip(clipShape)
-            .border(1.dp, myColors.surface, clipShape)
-            .padding(1.dp)
     ) {
         var expendedItem: DownloadStatusCategoryFilter? by remember {
             mutableStateOf(
@@ -829,7 +887,7 @@ private fun HomeMenuBar(
 @Composable
 private fun Footer(component: HomeComponent) {
     Row(
-        modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp),
+        modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val selectionCount = component.selectionList.collectAsState().value.size
@@ -890,7 +948,7 @@ private fun FooterItem(icon: IconSource, value: String, unit: String) {
 @Composable
 private fun TopBar(component: HomeComponent) {
     Row(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp),
+        modifier = Modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
         HomeMenuBar(component, Modifier)

@@ -1,5 +1,8 @@
 package com.abdownloadmanager.desktop.pages.home.sections.category
 
+import com.abdownloadmanager.shared.util.ui.theme.myShapes
+import com.abdownloadmanager.desktop.pages.home.sections.navItem
+import com.abdownloadmanager.desktop.pages.home.sections.NavItemIcon
 import androidx.compose.animation.*
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -75,12 +78,7 @@ private fun ReorderableListItemScope.CategoryFilterItem(
                 onDragDone = { isDraggingOnMe = false },
                 onItemsDropped = onItemsDropped,
             )
-            .hoverable(interactionSource)
-            .background(
-                if (isSelected) {
-                    myColors.onBackground / 0.05f
-                } else Color.Transparent
-            )
+            .navItem(isSelected, interactionSource)
             .ifThen(isDraggingOnMe) {
                 val infiniteTransition = rememberInfiniteTransition()
                 val color by infiniteTransition.animateColor(
@@ -91,7 +89,7 @@ private fun ReorderableListItemScope.CategoryFilterItem(
                         repeatMode = RepeatMode.Reverse
                     )
                 )
-                border(1.dp, color)
+                border(1.dp, color, myShapes.defaultRounded)
             }
             .selectable(
                 selected = isSelected,
@@ -106,24 +104,26 @@ private fun ReorderableListItemScope.CategoryFilterItem(
         }
         Row(
             modifier = Modifier
-                .padding(start = 24.dp)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(start = 26.dp, end = 4.dp)
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WithContentAlpha(if (isSelected) 1f else 0.75f) {
                 val iconPainter = category.rememberIconPainter()
-                MyIcon(
-                    iconPainter ?: MyIcons.folder,
-                    null,
-                    Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(4.dp))
+                NavItemIcon(isSelected) {
+                    MyIcon(
+                        iconPainter ?: MyIcons.folder,
+                        null,
+                        Modifier.size(16.dp),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
                 Text(
                     category.name,
                     Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                     fontSize = myTextSizes.base
                 )
                 AnimatedVisibility(
@@ -145,27 +145,6 @@ private fun ReorderableListItemScope.CategoryFilterItem(
                     )
                 }
             }
-        }
-        AnimatedVisibility(
-            isSelected,
-            modifier = Modifier.align(Alignment.CenterStart),
-            enter = scaleIn(),
-            exit = scaleOut(),
-        ) {
-            Spacer(
-                Modifier
-                    .height(16.dp)
-                    .width(3.dp)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 0.dp,
-                            bottomStart = 0.dp,
-                            bottomEnd = 12.dp,
-                            topEnd = 12.dp,
-                        )
-                    )
-                    .background(myColors.primary)
-            )
         }
     }
 }
@@ -199,11 +178,7 @@ fun StatusFilterItem(
             Box(
                 Modifier
                     .height(IntrinsicSize.Max)
-                    .background(
-                        if (isSelected) {
-                            myColors.onBackground / 0.05f
-                        } else Color.Transparent
-                    )
+                    .navItem(isSelected)
                     .selectable(
                         selected = isSelected,
                         onClick = {
@@ -215,22 +190,24 @@ fun StatusFilterItem(
                     )
             ) {
                 Row(
-                    Modifier.padding(vertical = 4.dp)
-                        .padding(start = 16.dp)
-                        .padding(end = 2.dp),
+                    Modifier.padding(vertical = 6.dp)
+                        .padding(start = 12.dp)
+                        .padding(end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     WithContentAlpha(if (isSelected) 1f else 0.75f) {
-                        MyIcon(
-                            statusFilter.icon,
-                            null,
-                            Modifier.size(mySpacings.iconSize)
-                        )
-                        Spacer(Modifier.width(4.dp))
+                        NavItemIcon(isSelected) {
+                            MyIcon(
+                                statusFilter.icon,
+                                null,
+                                Modifier.size(mySpacings.iconSize)
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
                         Text(
                             statusFilter.name.rememberString(),
                             Modifier.weight(1f),
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontWeight = FontWeight.Bold,
                             fontSize = myTextSizes.lg,
                             overflow = TextOverflow.Ellipsis,
                             maxLines = 1,
@@ -247,27 +224,6 @@ fun StatusFilterItem(
                                 .width(16.dp)
                                 .rotate(if (isExpanded) 0f else 180f))
                     }
-                }
-                AnimatedVisibility(
-                    isSelected,
-                    modifier = Modifier.align(Alignment.CenterStart),
-                    enter = scaleIn(),
-                    exit = scaleOut(),
-                ) {
-                    Spacer(
-                        Modifier
-                            .height(16.dp)
-                            .width(3.dp)
-                            .clip(
-                                RoundedCornerShape(
-                                    topStart = 0.dp,
-                                    bottomStart = 0.dp,
-                                    bottomEnd = 12.dp,
-                                    topEnd = 12.dp,
-                                )
-                            )
-                            .background(myColors.primary)
-                    )
                 }
             }
         },

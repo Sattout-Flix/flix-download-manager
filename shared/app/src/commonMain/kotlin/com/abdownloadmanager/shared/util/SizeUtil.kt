@@ -67,18 +67,22 @@ fun convertPositiveBytesToHumanReadable(
         }
 }
 
+/** keeps the order of numbers and their units in right to left languages */
+fun String.isolateLtr() = "\u2066$this\u2069"
+
 fun convertPositiveSizeToHumanReadable(
     size: Long,
     target: ConvertSizeConfig,
     asCompactAsPossible: Boolean = false,
 ): StringSource {
     return convertPositiveBytesToHumanReadable(size, target, asCompactAsPossible)
+        ?.isolateLtr()
         ?.asStringSource()
         ?: Res.string.unknown.asStringSource()
 }
 
 fun convertPositiveSpeedToHumanReadable(size: Long, target: ConvertSizeConfig, perUnit: String = "s"): String {
     return convertPositiveBytesToHumanReadable(size, target)
-        ?.let { "$it/$perUnit" }
+        ?.let { "$it/$perUnit".isolateLtr() }
         ?: "-"
 }

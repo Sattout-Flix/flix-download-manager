@@ -1,5 +1,6 @@
 package com.abdownloadmanager.desktop.pages.home
 
+import com.abdownloadmanager.shared.ui.theme.ThemeManager
 import com.abdownloadmanager.desktop.*
 import com.abdownloadmanager.desktop.actions.*
 import com.abdownloadmanager.desktop.pages.home.sections.DownloadListCells
@@ -97,6 +98,7 @@ class HomeComponent(
     private val appSettings: AppSettingsStorage by inject()
     private val updateManager: UpdateManager by inject()
     private val appVersionTracker: AppVersionTracker by inject()
+    private val themeManager: ThemeManager by inject()
     val mergeTopBarWithTitleBar = appSettings.mergeTopBarWithTitleBar
     val useNativeMenuBar = appSettings.useNativeMenuBar
 
@@ -134,6 +136,8 @@ class HomeComponent(
     fun setWindowSize(dpSize: DpSize) {
         _windowSize.value = dpSize
     }
+
+    fun setTheme(id: String) = themeManager.setTheme(id)
 
     private val _isMaximized = homePageStateToPersist.mapTwoWayStateFlow(
         map = {

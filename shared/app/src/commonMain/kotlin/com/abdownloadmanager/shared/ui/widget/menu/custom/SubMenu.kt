@@ -58,7 +58,7 @@ val LocalMenuDisabledItemBehavior = compositionLocalOf {
     MenuDisabledItemBehavior.LowerOpacity
 }
 val LocalMenuBoxClip = compositionLocalOf<Shape> {
-    RoundedCornerShape(6.dp)
+    RoundedCornerShape(12.dp)
 }
 
 /**
@@ -93,14 +93,14 @@ fun SubMenu(
         val shape = LocalMenuBoxClip.current
         Column(
             Modifier
-                .shadow(24.dp)
+                .shadow(24.dp, shape)
 //                .verticalScroll(rememberScrollState())
                 .clip(shape)
                 .width(IntrinsicSize.Max)
                 .widthIn(120.dp)
-                .border(1.dp, myColors.surface, shape)
                 .background(myColors.menuGradientBackground)
-                .padding(horizontal = 0.dp, vertical = 0.dp)
+                .border(1.dp, myColors.onSurface / 0.12f, shape)
+                .padding(4.dp)
         ) {
             header?.invoke()
             for (menuItem in subMenu) {
@@ -150,11 +150,12 @@ private fun ReactableItem(
     Row(
         modifier
             .ifThen(!isEnabled) { alpha(0.5f) }
+            .clip(RoundedCornerShape(8.dp))
             .hoverable(interactionSource)
             .background(
                 when {
                     (isHovered && isEnabled) || isSelected -> {
-                        myColors.surface
+                        myColors.onSurface / 0.09f
                     }
 
                     else -> {

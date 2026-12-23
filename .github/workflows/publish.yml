@@ -25,7 +25,7 @@ jobs:
       - name: Checkout Browser Extension
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.EXTENSION_REPOSITORY || format('{0}/ab-download-manager-browser-integration', github.repository_owner) }}
+          repository: ${{ vars.EXTENSION_REPOSITORY || format('{0}/flix-download-manager-browser-integration', github.repository_owner) }}
           path: build/browser-extension-source
 
       - name: Set up Node

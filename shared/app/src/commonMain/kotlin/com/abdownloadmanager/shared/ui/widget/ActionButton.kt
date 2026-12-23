@@ -1,5 +1,6 @@
 package com.abdownloadmanager.shared.ui.widget
 
+import com.abdownloadmanager.shared.util.ui.widget.controlBrush
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,7 +35,7 @@ fun ActionButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    backgroundColor: Brush = SolidColor(myColors.surface),
+    backgroundColor: Brush = myColors.controlBrush,
     disabledBackgroundColor: Brush = SolidColor(myColors.surface / 0.5f),
     borderColor: Brush = SolidColor(myColors.onBackground / 10),
     focusedBorderColor: Brush = SolidColor(myColors.focusedBorderColor),
