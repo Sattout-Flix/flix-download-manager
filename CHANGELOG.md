@@ -14,6 +14,13 @@
 
 ### Security
 
+## 1.0.5
+
+### Changed
+
+- The app uses about a third less memory
+- The update window no longer uses the CPU while it is open
+
 ## 1.0.4
 
 ### Changed

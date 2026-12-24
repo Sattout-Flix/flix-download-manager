@@ -1,7 +1,5 @@
 package com.abdownloadmanager.desktop.pages.updater
 
-import androidx.compose.animation.animateColor
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import com.abdownloadmanager.desktop.window.custom.WindowIcon
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
@@ -223,27 +221,19 @@ private fun RenderChangeLog(
         Column(
             Modifier.background(myColors.surface / 75)
         ) {
-            val transition = rememberInfiniteTransition()
+            // not animated: an endless animation redraws the whole window (and its blurred background) all the time
             val topBorderColors = listOf(
-                myColors.primary to myColors.secondaryVariant,
-                myColors.secondary to myColors.primaryVariant,
-                myColors.primaryVariant to myColors.secondary,
-                myColors.secondaryVariant to myColors.primary,
+                myColors.primary,
+                myColors.secondary,
+                myColors.primaryVariant,
+                myColors.secondaryVariant,
             )
-            val animatedTopBorderColors = topBorderColors.map {
-                transition.animateColor(
-                    it.first, it.second, infiniteRepeatable(
-                        animation = tween(durationMillis = 3000, easing = LinearEasing),
-                        repeatMode = RepeatMode.Reverse
-                    )
-                )
-            }
             Spacer(
                 Modifier.fillMaxWidth()
                     .height(2.dp)
                     .background(
                         Brush.horizontalGradient(
-                            animatedTopBorderColors.map { it.value }
+                            topBorderColors
                         )
                     )
             )

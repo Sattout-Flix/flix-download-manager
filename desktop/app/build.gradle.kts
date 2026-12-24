@@ -97,6 +97,27 @@ aboutLibraries {
 
 val isAOTEnabled = false
 
+/**
+ * By default, java reserves the memory by the size of the RAM (1/64 of it at start, up to 1/4), and it rarely gives it back.
+ * The app needs only a small heap, so start small, and return the unused part to the system.
+ * Don't limit the compiler here (TieredStopAtLevel=1): it uses less memory, but decrypting https becomes ~80 times slower.
+ */
+val appMemoryJvmArgs = arrayOf(
+    "-XX:+UseSerialGC",
+    "-Xms32m",
+    "-Xmx1g",
+    "-XX:MinHeapFreeRatio=15",
+    "-XX:MaxHeapFreeRatio=30",
+)
+
+/** The cli and the native messaging host only pass short messages to the app */
+val helperMemoryJvmArgs = arrayOf(
+    "-XX:+UseSerialGC",
+    "-Xms8m",
+    "-Xmx256m",
+    "-XX:TieredStopAtLevel=1",
+)
+
 tasks.processResources {
     from(tasks.named("exportLibraryDefinitions"))
 }
@@ -129,13 +150,14 @@ nucleus {
             create(cliBinaryName) {
                 mainClass = "$desktopPackageName.cli.CliAppKt"
                 winConsole = true
-                jvmArgs(*defaultJvmArgs())
+                jvmArgs(*defaultJvmArgs(), *helperMemoryJvmArgs)
             }
             create(nativeMessagingHostBinaryName) {
                 mainClass = "$desktopPackageName.nativemessaging.host.NativeMessagingHostKt"
                 winConsole = true
                 jvmArgs(
                     *defaultJvmArgs(),
+                    *helperMemoryJvmArgs,
                     // we don't want to write anything other than browser's stdio!
                     "-Xlog:disable"
                 )
@@ -185,6 +207,9 @@ nucleus {
             windows {
                 upgradeUuid = providers.gradleProperty("INSTALLER.WINDOWS.UPGRADE_UUID").orNull
                 iconFile = project.file("icons/icon.ico")
+                if (Platform.isWindows()) {
+                    jvmArgs(*appMemoryJvmArgs)
+                }
                 console = false
                 dirChooser = true
                 shortcut = true
