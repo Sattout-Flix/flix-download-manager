@@ -6,6 +6,7 @@
 
 - An option to quit the app when its main window is closed (off by default)
 - `Esc` closes the download progress and download finished windows
+- The browser extension shows the progress of the running downloads, and has an Arabic translation
 
 ### Changed
 
