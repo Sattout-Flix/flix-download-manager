@@ -4,6 +4,8 @@
 
 ### Added
 
+- The browser extension shows the progress of the running downloads, and has an Arabic translation
+
 ### Changed
 
 ### Deprecated

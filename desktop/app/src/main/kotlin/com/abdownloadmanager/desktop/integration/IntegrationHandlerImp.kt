@@ -10,9 +10,11 @@ import com.abdownloadmanager.shared.util.DownloadSystem
 import com.abdownloadmanager.shared.util.toAddDownloadCredentialsInUi
 import com.abdownloadmanager.shared.util.toAddDownloadIntegrationRequestInUi
 import ir.amirab.downloader.NewDownloadItemProps
+import ir.amirab.downloader.downloaditem.DownloadJobStatus
 import ir.amirab.downloader.downloaditem.EmptyContext
 import ir.amirab.downloader.queue.QueueManager
 import ir.amirab.downloader.utils.OnDuplicateStrategy
+import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.ConcurrentHashMap
@@ -52,6 +54,27 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
             val queueModel = downloadQueue.getQueueModel()
             ApiQueueModel(id = queueModel.id, name = queueModel.name)
         }
+    }
+
+    override suspend fun listActiveDownloads(): List<ApiDownloadModel> {
+        val flow = downloadSystem.downloadMonitor.activeDownloadListFlow
+        var latest = flow.value
+        // the monitor updates the list only while somebody collects it, so it may be old until then
+        withTimeoutOrNull(300) {
+            flow.collect { latest = it }
+        }
+        return latest
+            .filter { it.isWaiting || it.status is DownloadJobStatus.IsActive }
+            .map {
+                ApiDownloadModel(
+                    id = it.id,
+                    name = it.name,
+                    percent = it.percent,
+                    downloaded = it.progress,
+                    size = it.contentLength,
+                    waiting = it.isWaiting,
+                )
+            }
     }
 
     override suspend fun addDownload(task: NewDownloadTask): Long {
