@@ -6,7 +6,7 @@ window.APP = {
   name: "FDM",
   repo: "Sattout-Flix/flix-download-manager",
   asset: "_windows_x64.exe",              // the setup's name carries the version, so it is found by its ending
-  version: "1.0.7",
+  version: "1.0.8",
   accent: "#FF7A00",
   colors: ["#FF7A00", "#2F7DF6", "#F5B800", "#20B254", "#8B5CF6"],   // the app's own five
   anyColor: false,

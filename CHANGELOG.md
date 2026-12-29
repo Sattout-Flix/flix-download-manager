@@ -4,16 +4,24 @@
 
 ### Added
 
-- An option to quit the app when its main window is closed (off by default)
-- `Esc` closes the download progress and download finished windows
-- The add window can remember to add a numbered file when the download already exists (can be turned off in the settings)
-- The browser extension shows the progress of the running downloads, and has an Arabic translation
-
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### Security
+
+## 1.0.8
+
+### Added
+
+- An option to quit the app when its main window is closed (off by default)
+- `Esc` closes the download progress and download finished windows
+- The add window can remember to add a numbered file when the download already exists (can be turned off in the settings)
+- The browser extension shows the progress of the running downloads, and has an Arabic translation and its own language option
 
 ### Fixed
 
@@ -28,8 +36,6 @@
 - The maximum concurrent downloads field shows the value of the selected queue
 - A temporary failure while saving the categories no longer stops them from being saved
 - Uninstalling removes the "start on boot" entry
-
-### Security
 
 ## 1.0.7
 
