@@ -217,24 +217,28 @@ abstract class BaseAddSingleDownloadComponent(
             name,
             credentials.map { it.link },
         ) { name, link ->
-            val category = categoryManager.getCategoryOf(
+            categoryManager.getCategoryOf(
                 CategoryItem(
                     fileName = name,
                     url = link,
                 )
             )
-            val globalUseCategoryByDefault = appSettings.useCategoryByDefault.value
-            val suggestedUseCategory: Boolean
-            if (category == null) {
-                suggestedUseCategory = false
-            } else {
-                setSelectedCategory(category)
-                suggestedUseCategory = true
-            }
-            if (globalUseCategoryByDefault) {
-                setUseCategory(suggestedUseCategory)
-            }
-        }.launchIn(scope)
+        }
+            // only when the category changes, otherwise renaming the file overrides the chosen folder
+            .distinctUntilChanged()
+            .onEach { category ->
+                val globalUseCategoryByDefault = appSettings.useCategoryByDefault.value
+                val suggestedUseCategory: Boolean
+                if (category == null) {
+                    suggestedUseCategory = false
+                } else {
+                    setSelectedCategory(category)
+                    suggestedUseCategory = true
+                }
+                if (globalUseCategoryByDefault) {
+                    setUseCategory(suggestedUseCategory)
+                }
+            }.launchIn(scope)
     }
 
 

@@ -231,6 +231,8 @@ fun <T : Comparable<T>> NumberTextField(
     LaunchedEffect(value) {
         if (lastEmittedValueByMe != value) {
             myText = prettify(value)
+            // forget what we emitted, otherwise going back to it won't update the text
+            lastEmittedValueByMe = NULL
         }
     }
     fun set(v: T, prettify: Boolean): Boolean {

@@ -26,7 +26,7 @@ class HLSLinkChecker(
         it?.let(DownloadSize::Duration)
     }
     override fun infoUpdated(responseInfo: HLSResponseInfo?) {
-        _suggestedName.value = responseInfo?.name ?: HttpUrlUtils.extractNameFromLink(credentials.value.link)
+        _suggestedName.value = (responseInfo?.name ?: HttpUrlUtils.extractNameFromLink(credentials.value.link))
             ?.let(FilenameFixer::fix)
         _duration.value = responseInfo?.duration
     }

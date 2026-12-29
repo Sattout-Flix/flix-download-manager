@@ -63,7 +63,7 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
             addDownloaderInUiProps.credentials,
             basicDownloadItem = BasicDownloadItem(
                 folder = task.folder ?: appSettings.saveLocation.value,
-                name = task.name ?: addDownloaderInUiProps.extraConfig.suggestedName
+                name = task.name ?: addDownloaderInUiProps.extraConfig.getAndFixSuggestedName()
                 ?: task.downloadSource.link.substringAfterLast("/"),
             ),
         )

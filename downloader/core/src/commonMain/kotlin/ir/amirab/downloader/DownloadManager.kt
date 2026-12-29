@@ -1,6 +1,7 @@
 package ir.amirab.downloader
 
 import arrow.core.Some
+import ir.amirab.downloader.destination.DownloadDataPresence
 import ir.amirab.downloader.db.IDownloadListDb
 import ir.amirab.downloader.db.IDownloadPartListDb
 import ir.amirab.downloader.downloaditem.*
@@ -335,6 +336,10 @@ class DownloadManager(
         return downloadJobs.filter {
             it.status.value is DownloadJobStatus.IsActive
         }.size
+    }
+
+    fun hasDownloadData(id: Long, outputFile: File, isCompleted: Boolean): Boolean {
+        return DownloadDataPresence.isPresent(outputFile, id, isCompleted, downloadDataFolder)
     }
 
     fun calculateOutputFile(downloadItem: IDownloadItem): File {

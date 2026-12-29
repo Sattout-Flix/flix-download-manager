@@ -14,7 +14,7 @@ object FilenameFixer {
     private val illegalChars by lazy {
         when (Platform.getCurrentPlatform()) {
             Platform.Desktop.Windows -> setOf('<', '>', ':', '"', '/', '\\', '|', '?', '*')
-            Platform.Desktop.MacOS -> setOf(':')
+            Platform.Desktop.MacOS -> setOf(':', '/')
             Platform.Desktop.Linux,
             Platform.Android,
                 -> setOf('/')

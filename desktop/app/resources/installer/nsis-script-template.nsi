@@ -28,7 +28,7 @@ SetCompressor /SOLID lzma
 !define ICON_FILE "{{ icon_file }}"
 
 !define REG_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
-!define REG_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run\${APP_NAME}"
+!define REG_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define REG_APP_KEY "Software\${APP_NAME}"
 !define DEEPLINK_SCHEME "{{ deeplink_scheme }}"
 
@@ -251,5 +251,6 @@ Section "Uninstall"
     DeleteRegKey SHCTX "Software\Classes\${DEEPLINK_SCHEME}"
 
     ; remove auto start on boot registry
-    DeleteRegValue SHCTX "${REG_RUN_KEY}" "${APP_NAME}"
+    ; the app writes this value for the current user, named by its display name
+    DeleteRegValue HKCU "${REG_RUN_KEY}" "${APP_DISPLAY_NAME}"
 SectionEnd

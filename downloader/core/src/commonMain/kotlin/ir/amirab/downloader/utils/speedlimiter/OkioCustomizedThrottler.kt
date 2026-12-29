@@ -88,6 +88,14 @@ class OkioCustomizedThrottler internal constructor(
         }
     }
 
+    private fun giveBack(byteCount: Long) {
+        if (byteCount <= 0) return
+        lock.withLock {
+            if (bytesPerSecond == 0L) return
+            allocatedUntil -= byteCount.bytesToNanos()
+        }
+    }
+
     /**
      * Returns the byte count to take immediately or -1 times the number of nanos to wait until the
      * next attempt. If the returned value is negative it should be interpreted as a duration in
@@ -134,7 +142,10 @@ class OkioCustomizedThrottler internal constructor(
             override fun read(sink: Buffer, byteCount: Long): Long {
                 try {
                     val toRead = take(byteCount)
-                    return super.read(sink, toRead)
+                    val read = super.read(sink, toRead)
+                    // a socket often gives less than asked, don't charge for what did not arrive
+                    giveBack(toRead - read.coerceAtLeast(0))
+                    return read
                 } catch (e: InterruptedException) {
                     Thread.currentThread().interrupt()
                     throw InterruptedIOException("interrupted")

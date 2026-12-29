@@ -150,6 +150,11 @@ class AppComponent(
 
     fun closeHome() {
         scope.launch {
+            if (appSettings.exitOnClose.value) {
+                // asks first when something is downloading, and the window stays open until then
+                requestExitApp()
+                return@launch
+            }
             showHome.dismiss()
         }
     }

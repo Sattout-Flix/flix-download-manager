@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -37,6 +39,8 @@ object FolderConfigurableRenderer : ConfigurableRenderer<FolderConfigurable> {
     private fun RenderFolderConfig(cfg: FolderConfigurable, configurableUiProps: ConfigurableUiProps) {
         val value by cfg.stateFlow.collectAsState()
         val setValue = cfg::set
+        // keep what the user types even while it is not a valid folder yet
+        var text by remember(value) { mutableStateOf(value) }
 
         val pickFolderLauncher = rememberMyDirectoryPickerLauncher(
             title = cfg.title.rememberString(),
@@ -58,8 +62,9 @@ object FolderConfigurableRenderer : ConfigurableRenderer<FolderConfigurable> {
             value = {
                 MyTextField(
                     modifier = Modifier.fillMaxWidth(),
-                    text = value,
+                    text = text,
                     onTextChange = {
+                        text = it
                         setValue(it)
                     },
                     shape = myShapes.defaultRounded,

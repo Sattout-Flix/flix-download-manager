@@ -57,6 +57,17 @@ object DesktopSettings {
         )
     }
 
+    fun exitOnClose(appSettings: AppSettingsStorage): BooleanConfigurable {
+        return BooleanConfigurable(
+            title = Res.string.settings_exit_on_close.asStringSource(),
+            description = Res.string.settings_exit_on_close_description.asStringSource(),
+            backedBy = appSettings.exitOnClose,
+            describe = {
+                it.asToggledStringSource()
+            },
+        )
+    }
+
     fun fontConfig(
         fontManager: FontManager,
         scope: CoroutineScope,

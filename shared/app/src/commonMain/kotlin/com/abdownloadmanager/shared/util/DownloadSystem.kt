@@ -285,7 +285,11 @@ class DownloadSystem(
             // finished downloads can be removed
             true
         }
-        return missingFileBypass && !downloadItem.getFullPath().exists()
+        return missingFileBypass && !downloadManager.hasDownloadData(
+            id = downloadItem.id,
+            outputFile = downloadItem.getFullPath(),
+            isCompleted = downloadItem !is ProcessingDownloadItemState,
+        )
     }
 
     fun getListOfDownloadThatMissingFileOrHaveNotProgress(): List<IDownloadItemState> {

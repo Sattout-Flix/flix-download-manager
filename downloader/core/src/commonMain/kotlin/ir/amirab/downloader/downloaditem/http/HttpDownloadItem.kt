@@ -101,7 +101,8 @@ data class HttpDownloadItem(
     }
 
     override fun withCredentials(credentials: IDownloadCredentials): HttpDownloadItem {
-        return if (credentials is HttpDownloadCredentials) {
+        // the new credentials can also come from another download item (update existing download)
+        return if (credentials is IHttpDownloadCredentials) {
             withHttpCredentials(credentials)
         } else {
             this

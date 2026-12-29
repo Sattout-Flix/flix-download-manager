@@ -74,15 +74,14 @@ data class MediaDownloadItem(
         require(HttpUrlUtils.isValidUrl(link)) { "invalid url" }
     }
 
-    override fun withCredentials(credentials: IDownloadCredentials): MediaDownloadItem {
-        if (credentials !is IMediaCredentials) return this
-        return copy(
-            link = credentials.link,
-            downloadPage = credentials.downloadPage,
-            quality = credentials.quality,
-            headers = credentials.headers,
-            isStream = credentials.isStream,
-        )
+    // changes this item, the download jobs rely on it when a download is updated
+    override fun withCredentials(credentials: IDownloadCredentials): MediaDownloadItem = apply {
+        if (credentials !is IMediaCredentials) return@apply
+        link = credentials.link
+        downloadPage = credentials.downloadPage
+        quality = credentials.quality
+        headers = credentials.headers
+        isStream = credentials.isStream
     }
 
     fun applyFrom(other: MediaDownloadItem) {

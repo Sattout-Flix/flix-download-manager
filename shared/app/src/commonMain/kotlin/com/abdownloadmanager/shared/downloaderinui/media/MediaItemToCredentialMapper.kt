@@ -14,7 +14,7 @@ class MediaItemToCredentialMapper : CredentialAndItemMapper<MediaDownloadCredent
     )
 
     override fun appliedCredentialsToItem(item: MediaDownloadItem, credentials: MediaDownloadCredentials) =
-        item.withCredentials(credentials)
+        item.copy().withCredentials(credentials)
 
     override fun itemWithEditedName(item: MediaDownloadItem, name: String) = item.copy(name = name)
 

@@ -1,5 +1,10 @@
 package com.abdownloadmanager.desktop.pages.singleDownloadPage
 
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import com.abdownloadmanager.desktop.DesktopDownloadDialogManager
 import com.abdownloadmanager.desktop.window.custom.CustomWindow
 import com.abdownloadmanager.desktop.window.custom.WindowIcon
@@ -133,6 +138,7 @@ private fun CompletedWindow(
         resizable = false,
         alwaysOnTop = true,
         onCloseRequest = onRequestClose,
+        onKeyEvent = closeOnEscape(onRequestClose),
         minSize = DpSize(defaultWidth.dp, defaultHeight.dp),
         windowController = rememberWindowController(
             title = getDownloadTitle(itemState),
@@ -194,6 +200,7 @@ private fun ProgressWindow(
         onRequestToggleMaximize = null,
         resizable = false,
         onCloseRequest = onRequestClose,
+        onKeyEvent = closeOnEscape(onRequestClose),
         minSize = DpSize(defaultWidth.dp, defaultHeight.dp),
         windowController = rememberWindowController(
             title = getDownloadTitle(itemState),
@@ -293,5 +300,14 @@ private fun IDownloadItemState.isActive(): Boolean {
     return when (this) {
         is CompletedDownloadItemState -> false
         is ProcessingDownloadItemState -> status is DownloadJobStatus.IsActive
+    }
+}
+
+private fun closeOnEscape(close: () -> Unit): (KeyEvent) -> Boolean = {
+    if (it.key == Key.Escape && it.type == KeyEventType.KeyDown) {
+        close()
+        true
+    } else {
+        false
     }
 }

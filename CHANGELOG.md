@@ -4,6 +4,9 @@
 
 ### Added
 
+- An option to quit the app when its main window is closed (off by default)
+- `Esc` closes the download progress and download finished windows
+
 ### Changed
 
 ### Deprecated
@@ -11,6 +14,18 @@
 ### Removed
 
 ### Fixed
+
+- With "track deleted files" on, unfinished downloads (videos, streams, and files with the `.part` extension) are no longer removed from the list together with their data
+- The speed limit no longer makes downloads much slower than the chosen speed
+- "Update existing download" updates the link of the download
+- A file name with characters that are not allowed, sent by the server, no longer blocks adding the download
+- File names are read correctly when the server puts a space after them
+- Web pages that send their size can be downloaded
+- Renaming a file in the add window keeps the folder you chose
+- A new default download folder can be typed
+- The maximum concurrent downloads field shows the value of the selected queue
+- A temporary failure while saving the categories no longer stops them from being saved
+- Uninstalling removes the "start on boot" entry
 
 ### Security
 

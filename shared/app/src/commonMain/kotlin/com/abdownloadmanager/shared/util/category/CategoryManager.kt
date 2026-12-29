@@ -33,7 +33,11 @@ class CategoryManager(
             }
             _categories
                 .sample(500.milliseconds)
-                .onEach { categoryStorage.setCategories(it) }
+                // a failed save (the file can be locked for a moment) must not stop the next ones
+                .onEach { categories ->
+                    runCatching { categoryStorage.setCategories(categories) }
+                        .onFailure { it.printStackTrace() }
+                }
                 .launchIn(scope)
         }
     }

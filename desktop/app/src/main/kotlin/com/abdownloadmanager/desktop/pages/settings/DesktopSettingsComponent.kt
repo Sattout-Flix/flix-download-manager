@@ -95,6 +95,7 @@ class DesktopSettingsComponent(
                         nestedConfigurable = listOf(
                             CommonSettings.autoStartConfig(appSettings),
                             DesktopSettings.useSystemTray(appSettings),
+                            DesktopSettings.exitOnClose(appSettings),
                         )
                     ),
                     ConfigurableGroup(

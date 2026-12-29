@@ -1,5 +1,6 @@
 package com.abdownloadmanager.shared.util.autoremove
 
+import ir.amirab.downloader.downloaditem.DownloadStatus
 import com.abdownloadmanager.shared.util.DownloadSystem
 import io.github.irgaly.kfswatch.KfsDirectoryWatcher
 import io.github.irgaly.kfswatch.KfsEvent
@@ -113,7 +114,12 @@ class RemovedDownloadsFromDiskTracker(
         for (id in ids) {
             val downloadItem = downloadSystem.getDownloadItemById(id) ?: continue
             val file = downloadSystem.getDownloadFile(downloadItem)
-            if (!file.exists()) {
+            val hasData = downloadSystem.downloadManager.hasDownloadData(
+                id = downloadItem.id,
+                outputFile = file,
+                isCompleted = downloadItem.status == DownloadStatus.Completed,
+            )
+            if (!hasData) {
                 downloadSystem.removeDownload(
                     id = downloadItem.id,
                     alsoRemoveFile = false, // it is already deleted!
