@@ -48,6 +48,7 @@ abstract class DefaultAppSettings {
     open val speedUnit: SupportedSizeUnits get() = SupportedSizeUnits.BinaryBytes
     open val ignoreSSLCertificates: Boolean get() = false
     open val useCategoryByDefault: Boolean get() = true
+    open val alwaysNumberDuplicates: Boolean get() = false
     open val userAgent: String get() = ""
     open val blockAddWhenLoading: Boolean get() = true
 }

@@ -11,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -280,12 +283,16 @@ private fun ShowSolutionsOnDuplicateDownload(component: BaseAddSingleDownloadCom
                         Divider()
                         Spacer(Modifier.height(4.dp))
                         Column {
+                            var rememberNumbered by remember { mutableStateOf(false) }
                             OnDuplicateStrategySolutionItem(
                                 isSelected = onDuplicateStrategy == OnDuplicateStrategy.AddNumbered,
                                 title = myStringResource(Res.string.download_strategy_add_a_numbered_file),
                                 description = myStringResource(Res.string.download_strategy_add_a_numbered_file_description),
                             ) {
                                 component.setOnDuplicateStrategy(OnDuplicateStrategy.AddNumbered)
+                                if (rememberNumbered) {
+                                    component.alwaysAddNumberedFile()
+                                }
                                 close()
                             }
                             OnDuplicateStrategySolutionItem(
@@ -311,6 +318,21 @@ private fun ShowSolutionsOnDuplicateDownload(component: BaseAddSingleDownloadCom
                             ) {
                                 component.openDownloadFileForCurrentLink()
                                 close()
+                            }
+                            Divider()
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { rememberNumbered = !rememberNumbered }
+                                    .padding(8.dp)
+                            ) {
+                                CheckBox(rememberNumbered, { rememberNumbered = it }, size = 12.dp)
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    myStringResource(Res.string.always_add_a_numbered_file),
+                                    fontSize = myTextSizes.sm,
+                                )
                             }
                         }
                     }

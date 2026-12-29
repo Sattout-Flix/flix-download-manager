@@ -46,6 +46,7 @@ interface IAppSettingsModel {
     val speedUnit: SupportedSizeUnits
     val ignoreSSLCertificates: Boolean
     val useCategoryByDefault: Boolean
+    val alwaysNumberDuplicates: Boolean
     val userAgent: String
     val blockAddWhenLoading: Boolean
 }

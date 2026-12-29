@@ -6,6 +6,7 @@
 
 - An option to quit the app when its main window is closed (off by default)
 - `Esc` closes the download progress and download finished windows
+- The add window can remember to add a numbered file when the download already exists (can be turned off in the settings)
 - The browser extension shows the progress of the running downloads, and has an Arabic translation
 
 ### Changed

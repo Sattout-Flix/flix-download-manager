@@ -84,6 +84,7 @@ class AppSettingsStorage(
     override val speedUnit = from(AppSettingsModel.speedUnit)
     override val ignoreSSLCertificates = from(AppSettingsModel.ignoreSSLCertificates)
     override val useCategoryByDefault = from(AppSettingsModel.useCategoryByDefault)
+    override val alwaysNumberDuplicates = from(AppSettingsModel.alwaysNumberDuplicates)
     override val userAgent = from(AppSettingsModel.userAgent)
     override val blockAddWhenLoading = from(AppSettingsModel.blockAddWhenLoading)
 

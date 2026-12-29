@@ -49,6 +49,7 @@ interface BaseAppSettingsStorage :
     val speedUnit: MutableStateFlow<SupportedSizeUnits>
     val ignoreSSLCertificates: MutableStateFlow<Boolean>
     val useCategoryByDefault: MutableStateFlow<Boolean>
+    val alwaysNumberDuplicates: MutableStateFlow<Boolean>
     val userAgent: MutableStateFlow<String>
     val blockAddWhenLoading: MutableStateFlow<Boolean>
 }

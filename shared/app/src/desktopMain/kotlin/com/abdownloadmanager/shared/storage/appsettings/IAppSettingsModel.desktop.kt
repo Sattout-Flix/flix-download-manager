@@ -51,6 +51,7 @@ data class AppSettingsModel(
     override val speedUnit: SupportedSizeUnits,
     override val ignoreSSLCertificates: Boolean,
     override val useCategoryByDefault: Boolean,
+    override val alwaysNumberDuplicates: Boolean,
     override val userAgent: String,
     override val blockAddWhenLoading: Boolean,
 
@@ -111,6 +112,7 @@ val DesktopSettingsSchema = S.typeSafeObject(
             speedUnit = it[AppSettingsModel::speedUnit],
             ignoreSSLCertificates = it[AppSettingsModel::ignoreSSLCertificates],
             useCategoryByDefault = it[AppSettingsModel::useCategoryByDefault],
+            alwaysNumberDuplicates = it[AppSettingsModel::alwaysNumberDuplicates],
             userAgent = it[AppSettingsModel::userAgent],
             blockAddWhenLoading = it[AppSettingsModel::blockAddWhenLoading],
 

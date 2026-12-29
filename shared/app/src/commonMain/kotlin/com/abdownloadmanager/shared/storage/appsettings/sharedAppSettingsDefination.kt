@@ -82,6 +82,8 @@ object BaseAppSettingsDefinition {
             .catch(PlatformDefaultSettings::ignoreSSLCertificates)
         prop(IAppSettingsModel::useCategoryByDefault) bind S.boolean()
             .catch(PlatformDefaultSettings::useCategoryByDefault)
+        prop(IAppSettingsModel::alwaysNumberDuplicates) bind S.boolean()
+            .catch(PlatformDefaultSettings::alwaysNumberDuplicates)
         prop(IAppSettingsModel::userAgent) bind S.string().catch(PlatformDefaultSettings::userAgent)
         prop(IAppSettingsModel::blockAddWhenLoading) bind S.boolean()
             .catch(PlatformDefaultSettings::blockAddWhenLoading)

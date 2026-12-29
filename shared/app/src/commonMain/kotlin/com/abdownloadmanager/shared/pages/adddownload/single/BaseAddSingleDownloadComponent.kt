@@ -34,6 +34,7 @@ import ir.amirab.downloader.downloaditem.EmptyContext
 import ir.amirab.downloader.downloaditem.IDownloadCredentials
 import ir.amirab.downloader.queue.QueueManager
 import ir.amirab.downloader.utils.OnDuplicateStrategy
+import ir.amirab.downloader.utils.effectiveDuplicateStrategy
 import ir.amirab.downloader.utils.orDefault
 import ir.amirab.util.compose.StringSource
 import ir.amirab.util.flow.combineStateFlows
@@ -152,7 +153,8 @@ abstract class BaseAddSingleDownloadComponent(
     val credentials = downloadChecker.credentials.asStateFlow()
     val name = downloadChecker.name.asStateFlow()
     val folder = downloadChecker.folder.asStateFlow()
-    val onDuplicateStrategy: MutableStateFlow<OnDuplicateStrategy?> = MutableStateFlow(null)
+    // what the user selected in this dialog
+    private val chosenDuplicateStrategy: MutableStateFlow<OnDuplicateStrategy?> = MutableStateFlow(null)
 
     override val isFolderChangedResult: StateFlow<FolderChangeResult> = combine(
         folder,
@@ -187,7 +189,12 @@ abstract class BaseAddSingleDownloadComponent(
     }
 
     fun setOnDuplicateStrategy(onDuplicateStrategy: OnDuplicateStrategy) {
-        this.onDuplicateStrategy.update { onDuplicateStrategy }
+        chosenDuplicateStrategy.update { onDuplicateStrategy }
+    }
+
+    /** from now on add a numbered file without asking */
+    fun alwaysAddNumberedFile() {
+        appSettings.alwaysNumberDuplicates.value = true
     }
 
     fun getLengthString(): StringSource {
@@ -211,7 +218,7 @@ abstract class BaseAddSingleDownloadComponent(
             name,
             folder,
         )
-            .onEachLatest { onDuplicateStrategy.update { null } }
+            .onEachLatest { chosenDuplicateStrategy.update { null } }
             .launchIn(scope)
         combine(
             name,
@@ -245,6 +252,14 @@ abstract class BaseAddSingleDownloadComponent(
     val canAddResult = downloadChecker.canAddToDownloadResult.asStateFlow()
     private val canAdd = downloadChecker.canAdd
     private val isDuplicate = downloadChecker.isDuplicate
+
+    val onDuplicateStrategy: StateFlow<OnDuplicateStrategy?> = combineStateFlows(
+        chosenDuplicateStrategy,
+        canAddResult,
+        appSettings.alwaysNumberDuplicates,
+    ) { chosen, result, alwaysNumber ->
+        effectiveDuplicateStrategy(chosen, result is CanAddResult.DownloadAlreadyExists, alwaysNumber)
+    }
 
     val isLinkLoading = downloadChecker.gettingResponseInfo
     val checkResponseResult = downloadChecker.responseResult

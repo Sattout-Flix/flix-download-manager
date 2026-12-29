@@ -239,6 +239,17 @@ object CommonSettings {
         )
     }
 
+    fun alwaysNumberDuplicates(appSettingsStorage: BaseAppSettingsStorage): BooleanConfigurable {
+        return BooleanConfigurable(
+            title = Res.string.settings_always_number_duplicates.asStringSource(),
+            description = Res.string.settings_always_number_duplicates_description.asStringSource(),
+            backedBy = appSettingsStorage.alwaysNumberDuplicates,
+            describe = {
+                it.asToggledStringSource()
+            },
+        )
+    }
+
     fun useCategoryByDefault(appSettingsStorage: BaseAppSettingsStorage): BooleanConfigurable {
         return BooleanConfigurable(
             title = Res.string.settings_use_category_by_default.asStringSource(),
