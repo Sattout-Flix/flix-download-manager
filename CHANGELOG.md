@@ -14,6 +14,12 @@
 
 ### Security
 
+## 1.0.7
+
+### Fixed
+
+- The popup of the browser extension opens at its full width again
+
 ## 1.0.6
 
 ### Changed
