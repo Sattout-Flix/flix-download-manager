@@ -98,6 +98,8 @@ val projectRepository: String = providers.gradleProperty("flix.repository")
     .getOrElse("_unset_/flix-download-manager")
 val projectUrl = "https://github.com/$projectRepository"
 val extensionUrl = "$projectUrl/releases/latest"
+// the page of the project, served by GitHub Pages from docs/
+val websiteUrl = "https://${projectRepository.substringBefore("/").lowercase()}.github.io/${projectRepository.substringAfter("/")}/"
 
 // generate a file with these constants
 buildConfig {
@@ -135,7 +137,7 @@ buildConfig {
     buildConfigField(
         "PROJECT_WEBSITE",
         provider {
-            projectUrl
+            websiteUrl
         }
     )
     buildConfigField(

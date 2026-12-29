@@ -14,6 +14,12 @@
 
 ### Security
 
+## 1.0.6
+
+### Changed
+
+- Flix has a website, and the website links of the app open it
+
 ## 1.0.5
 
 ### Changed
