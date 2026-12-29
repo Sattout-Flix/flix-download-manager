@@ -52,6 +52,8 @@ changelog {
 val createChangeNoteForCi = tasks.register("createChangeNoteForCi") {
     inputs.property("appVersion", getAppVersionString())
     inputs.file(changelog.path)
+    val arabicChangelog = rootProject.layout.projectDirectory.file("CHANGELOG.ar.md").asFile
+    inputs.file(arabicChangelog)
     outputs.file(ciDir.changeNotesFile)
     doLast {
         val output = ciDir.changeNotesFile.get().asFile
@@ -60,8 +62,19 @@ val createChangeNoteForCi = tasks.register("createChangeNoteForCi") {
                 renderItem(item, Changelog.OutputType.MARKDOWN)
             }
         }.orEmpty()
+        // the app shows the part that matches its language
+        val version = getAppVersionString()
+        val arabic = arabicChangelog.readText()
+            .lineSequence()
+            .dropWhile { it.trim() != "## $version" }
+            .drop(1)
+            .takeWhile { !it.startsWith("## ") }
+            .joinToString("\n")
+            .trim()
         logger.lifecycle("changeNotes written in $output")
-        output.writeText(bodyText)
+        output.writeText(
+            if (arabic.isEmpty()) bodyText else "$bodyText\n\n<!-- lang:ar -->\n\n$arabic\n"
+        )
     }
 }
 

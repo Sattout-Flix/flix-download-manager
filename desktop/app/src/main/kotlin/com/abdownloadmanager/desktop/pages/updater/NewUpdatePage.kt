@@ -1,5 +1,9 @@
 package com.abdownloadmanager.desktop.pages.updater
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import ir.amirab.util.compose.localizationmanager.LocalLanguageManager
+import com.abdownloadmanager.updatechecker.localizedChangeLog
 import androidx.compose.foundation.*
 import com.abdownloadmanager.desktop.window.custom.WindowIcon
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
@@ -204,8 +208,9 @@ private fun RenderChangeLog(
     changeLog: String,
     horizontalPadding: Dp,
 ) {
-    val trimmedChangelog = remember(changeLog) {
-        changeLog
+    val language by LocalLanguageManager.current.selectedLanguage.collectAsState()
+    val trimmedChangelog = remember(changeLog, language) {
+        localizedChangeLog(changeLog, language)
             .lines()
             .filterNot { it.isBlank() }
             .joinToString("\n")

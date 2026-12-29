@@ -22,6 +22,7 @@
 - `Esc` closes the download progress and download finished windows
 - The add window can remember to add a numbered file when the download already exists (can be turned off in the settings)
 - The browser extension shows the progress of the running downloads, and has an Arabic translation and its own language option
+- The release notes of the update window are shown in Arabic when the app is in Arabic
 
 ### Fixed
 
